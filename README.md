@@ -2,8 +2,7 @@
 
 Find words that match a QWERTY hand or finger pattern.
 
-**Online** — GitHub Pages link coming soon.
-<!-- Replace the line above with [Open the word finder](GITHUB_PAGES_URL) -->
+**Online** — [typebeat-word-finder](https://brettzolstickvibecodedtools.github.io/typebeat-word-finder/)
 
 **Offline** — Download [word-finder.html](offline/word-finder.html) and open it in your browser. If you downloaded the ZIP, extract it first and open the file in the `offline` folder.
 
