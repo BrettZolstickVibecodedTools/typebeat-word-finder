@@ -1,0 +1,57 @@
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { createDictionary, rank, shuffle } from '../js/dictionary.js';
+import { bare, validEntry } from '../js/matcher.js';
+
+const sample = 'risk\nwish\ncorn\nex|am|ple\nto|morr|ow\nyest|er|day\n';
+const newLists = () => ({ custom: new Map(), favorites: new Map(), prefer: false });
+const rules = { hands: true, fingers: false, repeats: false };
+const query = { input: 'f|j|j', syllableMode: true, strength: 100, rules };
+
+test('the public dictionary contains one valid entry per spelling', () => {
+  const text = readFileSync(new URL('../data/words.txt', import.meta.url), 'utf8');
+  const lines = text.trim().split(/\r?\n/);
+  const words = new Set();
+  for (const [index, marked] of lines.entries()) {
+    assert.ok(validEntry(marked), `Invalid entry on line ${index + 1}: ${marked}`);
+    assert.ok(!words.has(bare(marked)), `Duplicate spelling on line ${index + 1}: ${marked}`);
+    words.add(bare(marked));
+  }
+  for (const word of ['risk', 'wish', 'corn']) assert.ok(words.has(word));
+});
+
+test('syllable mode matches initials or just counts, including known unmarked input', () => {
+  const dictionary = createDictionary(sample, newLists());
+  const exact = dictionary.search(query);
+  assert.deepEqual(exact.matches.map(item => item.entry.word), ['tomorrow']);
+  assert.equal(dictionary.search({ ...query, input: 'yesterday' }).keys, 'yed');
+  const countOnly = dictionary.search({ ...query, rules: { ...rules, hands: false } });
+  assert.equal(countOnly.matches.length, 3);
+  const fingers = dictionary.search({ ...query, input: 'f|j|o', rules: { ...rules, fingers: true } });
+  assert.equal(fingers.matches[0].entry.word, 'tomorrow');
+});
+
+test('personal breaks override built-ins once and removing them restores the original', () => {
+  const lists = newLists();
+  const dictionary = createDictionary(sample, lists);
+  lists.custom.set('example', 'exam|ple');
+  dictionary.rebuild();
+  assert.equal(dictionary.lookup('example').marked, 'exam|ple');
+  assert.equal(dictionary.search({ ...query, strength: 0 }).matches.length, 2);
+  lists.custom.clear();
+  dictionary.rebuild();
+  assert.equal(dictionary.lookup('example').marked, 'ex|am|ple');
+});
+
+test('favorites stay ahead of preferred custom words, even after shuffle', () => {
+  const lists = newLists();
+  lists.prefer = true;
+  lists.favorites.set('wish', 'wish');
+  lists.custom.set('corn', 'corn');
+  const dictionary = createDictionary(sample, lists);
+  const { matches } = dictionary.search({ ...query, syllableMode: false, input: 'fj|fj' });
+  shuffle(matches);
+  rank(matches, lists);
+  assert.deepEqual(matches.map(item => item.entry.word), ['wish', 'corn', 'risk']);
+});

@@ -1,0 +1,94 @@
+import { bare, compileRules, initials, makeEntry, validEntry } from './matcher.js';
+
+// Each index holds references to the same entry objects, grouped by the count a search needs.
+function append(index, count, entry) {
+  if (!index.has(count)) index.set(count, []);
+  index.get(count).push(entry);
+}
+
+export function createDictionary(text, lists) {
+  const builtIn = new Map();
+  const personal = new Map();
+  const byLength = new Map();
+  const bySyllables = new Map();
+
+  for (const line of text.split(/\r?\n/)) {
+    const marked = line.trim().toLowerCase();
+    if (!marked) continue;
+    if (!validEntry(marked)) throw new Error(`Invalid dictionary entry: ${marked}`);
+    const entry = makeEntry(marked);
+    builtIn.set(entry.word, entry);
+  }
+  if (!builtIn.size) throw new Error('The dictionary is empty.');
+
+  function lookup(word) {
+    return personal.get(word) ?? builtIn.get(word);
+  }
+
+  function insert(entry) {
+    append(byLength, entry.word.length, entry);
+    append(bySyllables, entry.initials.length, entry);
+  }
+
+  function rebuild() {
+    personal.clear();
+    for (const [word, marked] of lists.favorites) {
+      if (!builtIn.has(word)) personal.set(word, makeEntry(marked));
+    }
+    for (const [word, marked] of lists.custom) {
+      // An explicit custom split overrides automatic syllabification.
+      if (marked.includes('|') || !builtIn.has(word)) personal.set(word, makeEntry(marked));
+    }
+    byLength.clear();
+    bySyllables.clear();
+    for (const entry of builtIn.values()) insert(lookup(entry.word));
+    for (const entry of personal.values()) {
+      if (!builtIn.has(entry.word)) insert(entry); // Never duplicate a built-in word.
+    }
+  }
+
+  function patternKeys(input, syllableMode) {
+    if (!syllableMode) return bare(input);
+    if (input.includes('|')) return initials(input);
+    return lookup(input)?.initials ?? input.slice(0, 1); // Unmarked unknown inputs count once.
+  }
+
+  function search({ input, syllableMode, rules, strength }) {
+    const keys = patternKeys(input, syllableMode);
+    const index = syllableMode ? bySyllables : byLength;
+    const candidates = index.get(keys.length) ?? [];
+    const score = compileRules(keys, rules, strength);
+    const matches = [];
+    let blockedByRepeat = Boolean(candidates.length && rules.repeats);
+
+    for (const entry of candidates) {
+      if (!entry.repeats) blockedByRepeat = false;
+      const pattern = syllableMode ? entry.initials : entry.word;
+      const misses = score(pattern, entry.repeats);
+      if (misses >= 0) matches.push({ entry, misses, order: misses });
+    }
+    return { keys, matches, missing: !candidates.length, blockedByRepeat };
+  }
+
+  rebuild();
+  return { size: builtIn.size, lookup, rebuild, search, isBuiltIn: word => builtIn.has(word) };
+}
+
+// Ranking applies only to words that passed the active rules.
+export function rank(matches, lists) {
+  for (const item of matches) {
+    const word = item.entry.word;
+    if (lists.favorites.has(word)) item.tier = 0;
+    else if (lists.prefer && lists.custom.has(word)) item.tier = 1;
+    else item.tier = 2;
+  }
+  matches.sort((a, b) => a.tier - b.tier || a.order - b.order);
+}
+
+export function shuffle(matches) {
+  for (let i = matches.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [matches[i], matches[j]] = [matches[j], matches[i]];
+  }
+  matches.forEach((item, index) => { item.order = index; }); // Rank by tier again after shuffling.
+}

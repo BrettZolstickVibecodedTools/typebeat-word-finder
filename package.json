@@ -1,0 +1,10 @@
+{
+  "name": "typebeat-word-finder",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "offline": "node tools/build-offline.js"
+  },
+  "engines": { "node": ">=20" }
+}
