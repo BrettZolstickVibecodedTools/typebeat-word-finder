@@ -519,7 +519,7 @@ main {
   pointer-events: none;
 }
 
-.word.custom .letters::after {
+.word.custom .spelling::after {
   content: "";
   display: inline-block;
   vertical-align: middle;

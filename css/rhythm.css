@@ -1,0 +1,416 @@
+/* The editor shares the existing panel, control and typography styles. */
+.rhythm {
+  margin-top: 20px;
+  padding-block: 19px;
+}
+
+.transport,.rhythm-edit,.note-count,.tempo,.filters,.filters > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.transport,.rhythm-edit,.filters {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+}
+
+#rhythmSummary,#beatLabel,#rhythmHint {
+  font-size: .86rem;
+  color: var(--muted);
+}
+
+#rhythmSummary {
+  font-family: var(--mono);
+  margin-right: auto;
+}
+
+.transport .rule {
+  font-size: .93rem;
+  min-height: 36px;
+}
+
+#playRhythm {
+  min-width: 124px;
+  height: 38px;
+}
+
+#rhythmSettings {
+  margin-left: -8px;
+}
+
+.tempo,.filters input[type=number],#beatText {
+  border: 1px solid #404152;
+  border-radius: 8px;
+  background: #11121b;
+  padding: 7px 10px;
+  color: var(--text);
+  gap: 5px;
+}
+
+.tempo {
+  font-size: .83rem;
+  color: var(--muted);
+  cursor: text;
+}
+
+.tempo input,.filters input[type=number],#beatText {
+  color: var(--white);
+  font: 400 .95rem var(--mono);
+  appearance: textfield;
+  text-align: center;
+  width: 3.6ch;
+}
+
+.tempo input::-webkit-inner-spin-button,.filters input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+.tempo:focus-within,.filters input[type=number]:focus,#beatText:focus {
+  border-color: var(--purple);
+  box-shadow: 0 0 0 3px #bb9aff22;
+}
+
+#beatText {
+  width: 100%;
+  text-align: left;
+  padding: 12px;
+}
+
+#beatError {
+  color: var(--gold);
+}
+
+/* Each note occupies its exact share of the lane. Marks never change its width. */
+#timeline {
+  margin: 14px 0;
+  border-radius: 11px;
+  background: #101119;
+  border: 1px solid #383a48;
+  overflow-x: auto;
+  scrollbar-color: #555769 #11121b;
+  scrollbar-width: thin;
+}
+
+#track {
+  position: relative;
+  padding-bottom: 10px;
+  background:
+    repeating-linear-gradient(90deg,#c8cfed3b 0 1px,transparent 1px calc(var(--tick) * 4)),
+    repeating-linear-gradient(90deg,#bcc1ff17 0 1px,transparent 1px var(--tick));
+}
+
+#ruler {
+  font: .74rem var(--mono);
+  color: var(--muted);
+  height: 25px;
+}
+
+#ruler span {
+  position: absolute;
+  padding: 5px 0 0 6px;
+}
+
+#notes {
+  display: flex;
+  background: linear-gradient(90deg,#b3c062cd,#c1cf6abf);
+}
+
+.note {
+  min-width: 0;
+  position: relative;
+  height: 58px;
+  color: #101507;
+  font: 1rem var(--mono);
+  border-radius: 0;
+}
+
+.note span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 94%;
+}
+
+.note + .note::before {
+  content: "";
+  position: absolute;
+  left: -1px;
+  top: 0;
+  bottom: 0;
+  border-left: 2px dashed #f8ffd3aa;
+}
+
+.note[aria-pressed=true] {
+  background: #e5f78c42;
+  box-shadow: inset 0 -3px #f1ffac;
+}
+
+.note:hover {
+  background: #f3ffba33;
+}
+
+.note:focus-visible {
+  outline-offset: -3px;
+  outline-color: white;
+}
+
+#playhead {
+  position: absolute;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: white;
+  box-shadow: 0 0 9px #fff9;
+}
+
+#playhead::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  border: 5px solid transparent;
+  border-top: 7px solid white;
+}
+
+/* A rhythm-only staff, with the noteheads on the middle line. */
+#track.sheet {
+  background: none;
+}
+
+.sheet #notes {
+  background: repeating-linear-gradient(#67687e 0 1px,transparent 1px 8px) 0 14px / 100% 33px no-repeat;
+}
+
+.sheet .note {
+  flex-direction: column;
+  align-items: flex-start;
+  height: 78px;
+  justify-content: flex-end;
+  font-size: .9rem;
+  padding-bottom: 4px;
+  color: var(--text);
+}
+
+.sheet .note + .note::before {
+  border: 0;
+}
+
+.sheet .note span {
+  padding-left: 7px;
+}
+
+.sheet .note[aria-pressed=true] {
+  color: var(--left);
+  background: #bb9aff19;
+  box-shadow: inset 0 -3px var(--purple);
+}
+
+.sheet .note:hover {
+  background: #bb9aff14;
+}
+
+.sheet .note svg {
+  position: absolute;
+  top: -4px;
+  left: 3px;
+  height: 44px;
+  width: 30px;
+  overflow: visible;
+}
+
+#durations {
+  display: grid;
+  grid-template-columns: repeat(8,minmax(34px,1fr));
+  gap: 3px;
+  padding: 3px;
+  border: 1px solid var(--border);
+  background: #111119;
+  border-radius: 10px;
+}
+
+#durations button {
+  height: 34px;
+  border-radius: 6px;
+  color: #cdcee1;
+}
+
+#durations button:hover {
+  background: #282937;
+}
+
+#durations button[aria-pressed=true] {
+  color: var(--left);
+  background: #3a2e50;
+}
+
+#durations svg {
+  height: 30px;
+  width: 21px;
+}
+
+.note-count {
+  gap: 5px;
+  margin-right: auto;
+}
+
+.note-count button {
+  padding: 0;
+  height: 36px;
+  width: 36px;
+  font-size: 1.18rem;
+}
+
+#rhythmHint {
+  margin-top: 10px;
+}
+
+.filters {
+  margin-block: 18px;
+  color: #cccddd;
+  font-size: .93rem;
+  gap: 12px 28px;
+}
+
+.filters > div {
+  gap: 7px;
+}
+
+.filters input[type=number] {
+  width: 5.6ch;
+  padding-inline: 4px;
+}
+
+.filters #fitFilter {
+  flex: 1 1 310px;
+  gap: 12px;
+}
+
+#minFit {
+  flex: 1;
+  min-width: 65px;
+  width: 0;
+  accent-color: var(--mint);
+}
+
+#fitFilter .tempo {
+  padding-inline: 6px 10px;
+  gap: 0;
+}
+
+#fitFilter input[type=number] {
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 3.8ch;
+  color: var(--mint);
+  box-shadow: none;
+}
+
+.filters + .results {
+  margin-top: 20px;
+}
+
+.scores {
+  display: flex;
+  gap: 3px 12px;
+  flex-wrap: wrap;
+  font: 400 .8rem/1.35 "DM Sans",sans-serif;
+  color: #aeafc4;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+  margin-top: 3px;
+}
+
+.scores span {
+  color: var(--mint);
+}
+
+@media (max-width: 940px) {
+  .filters,.rhythm-edit,.transport {
+    gap: 10px 13px;
+  }
+
+  .filters #fitFilter {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 760px) {
+  .rhythm {
+    margin-top: 14px;
+  }
+
+  #rhythmSettings {
+    order: -1;
+    margin-left: auto;
+  }
+
+  .transport h2,#rhythmSummary {
+    order: -1;
+    margin-right: 0;
+  }
+
+  .transport::after {
+    content: "";
+    flex-basis: 100%;
+    order: -1;
+    height: 0;
+    margin-top: -10px;
+  }
+
+  #playRhythm {
+    margin-left: auto;
+    min-width: 105px;
+  }
+
+  #durations {
+    order: -1;
+    width: 100%;
+    grid-template-columns: repeat(8,minmax(0,1fr));
+  }
+
+  #beatLabel {
+    order: -2;
+    flex: 1;
+  }
+
+  .note-count {
+    order: -2;
+    margin: 0;
+  }
+
+  .filters {
+    justify-content: space-between;
+  }
+}
+
+@media (max-width: 480px) {
+  .transport,.rhythm-edit,.filters #fitFilter {
+    gap: 9px;
+  }
+
+  #rhythmSummary,.transport .rule,#beatLabel,.filters {
+    font-size: .82rem;
+  }
+
+  .transport .rule {
+    gap: 6px;
+  }
+
+  #playRhythm {
+    min-width: 0;
+    padding-inline: 10px;
+  }
+
+  .tempo {
+    padding-inline: 6px;
+  }
+
+  #durations {
+    gap: 1px;
+  }
+
+  #durations button {
+    height: 38px;
+  }
+}

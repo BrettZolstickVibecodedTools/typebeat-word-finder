@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/finder.css">
   <link rel="stylesheet" href="css/dialogs.css">
   <link rel="stylesheet" href="css/responsive.css">
+  <link rel="stylesheet" href="css/rhythm.css">
   <script type="module" src="js/main.js"></script>
 </head>
 <body>
@@ -26,6 +27,9 @@
     <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h2.5c4 0 5.8 12 12 12H21m-3-3 3 3-3 3M3 18h2.5c1.8 0 3.3-2 4-3.1M13.8 9c1.1-1.5 2.1-3 3.7-3H21m-3-3 3 3-3 3"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.5" y="8.5" width="12.5" height="12.5" rx="2.5"/><path d="M15.5 5V4.5a2 2 0 0 0-2-2h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2H5"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+    <symbol id="i-rhythm" viewBox="0 0 24 24"><path d="M3 10v4m4-9v14M12 2v20m5-15v10m4-7v4"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l13-8z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="1" fill="currentColor"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></symbol>
     <symbol id="i-download" viewBox="0 0 24 24"><path d="M5 16v3a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3M12 3v12m-5-5 5 5 5-5"/></symbol>
   </svg>
@@ -108,6 +112,56 @@
         </label>
       </section>
     </div>
+    <section class="panel rhythm" id="rhythm" aria-labelledby="rhythmTitle" hidden>
+      <div class="transport">
+        <h2 id="rhythmTitle"><svg class="icon"><use href="#i-rhythm"/></svg>Rhythm</h2>
+        <span id="rhythmSummary"></span>
+        <label class="tempo"><input type="number" id="bpm" aria-label="Tempo in beats per minute" min="20" max="400" value="120"> BPM</label>
+        <label class="rule boost">Metronome<input class="switch" id="metronome" type="checkbox" role="switch"></label>
+        <button id="playRhythm" class="btn primary"><svg class="icon"><use href="#i-play"/></svg><span>Play loop</span></button>
+        <button id="rhythmSettings" class="plain icon-only" title="Rhythm settings and notation" aria-label="Rhythm settings">
+          <svg class="icon"><use href="#i-settings"/></svg>
+        </button>
+      </div>
+      <div id="timeline">
+        <div id="track">
+          <div id="ruler" aria-hidden="true"></div>
+          <div id="notes" role="group" aria-label="Select a syllable to edit its duration"></div>
+          <div id="playhead" hidden></div>
+        </div>
+      </div>
+      <div class="rhythm-edit">
+        <span id="beatLabel"></span>
+        <div id="durations" role="group" aria-labelledby="beatLabel"></div>
+        <div class="note-count">
+          <button class="btn" id="removeNote" aria-label="Remove last syllable" title="Remove last syllable">−</button>
+          <button class="btn" id="addNote" aria-label="Add syllable" title="Add syllable">+</button>
+        </div>
+        <button id="typeRhythm" class="plain">Type rhythm</button>
+        <button id="quarters" class="plain" title="Set every syllable to one beat">All quarters</button>
+      </div>
+      <p id="rhythmHint"></p>
+    </section>
+    <section class="filters" aria-label="Word filters">
+      <div id="fitFilter" hidden>
+        <label for="minFit">Minimum rhythm fit</label>
+        <input id="minFit" type="range" min="0" max="100" value="0">
+        <label class="tempo"><input id="fitValue" type="number" min="0" max="100" value="0" aria-label="Minimum rhythm fit percentage">%</label>
+      </div>
+      <div id="lengthFilter" role="group" aria-label="Word length" hidden>
+        <span>Letters</span>
+        <input type="number" id="minLength" aria-label="Minimum word length" min="1" max="64" value="1">
+        <span>–</span>
+        <input type="number" id="maxLength" aria-label="Maximum word length" min="1" max="64" value="64">
+      </div>
+      <div role="group" aria-label="Typing difficulty" title="Estimated QWERTY effort from 0 (easy) to 100 (hard)">
+        <span>Typing difficulty</span>
+        <input type="number" id="minDifficulty" aria-label="Minimum typing difficulty" min="0" max="100" value="0">
+        <span>–</span>
+        <input type="number" id="maxDifficulty" aria-label="Maximum typing difficulty" min="0" max="100" value="100">
+      </div>
+      <button class="plain" id="clearFilters">Clear filters</button>
+    </section>
     <section class="results" aria-labelledby="resultTitle">
       <div class="toolbar">
         <h2 id="resultTitle">Matches <span id="count">0</span></h2>
@@ -194,6 +248,29 @@
       <p id="storageNote">Saved in this browser on this device.</p>
     </div>
   </dialog>
+  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
+    <div class="modal-head">
+      <h2 id="settingsTitle">Rhythm settings</h2>
+      <button class="plain icon-only dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <label class="rule">Sheet music notation<input class="switch" type="checkbox" role="switch" id="sheetMusic"></label>
+      <p>Off shows the type!beat grid with dotted syllable breaks. On shows the same rhythm on a staff. One beat is a quarter note in either view.</p>
+    </div>
+  </dialog>
+  <dialog id="beatsDialog" aria-labelledby="beatsTitle">
+    <div class="modal-head">
+      <h2 id="beatsTitle">Type rhythm</h2>
+      <button class="plain icon-only dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <form id="beatsForm" class="modal-body">
+      <label for="beatText">Beats per syllable</label>
+      <p>Separate durations with spaces, as in <b>1 0.5 0.5 2</b>. Choose from 0.25, 0.5, 0.75, 1, 1.5, 2, 3 or 4 beats.</p>
+      <input type="text" id="beatText" autocomplete="off" spellcheck="false" required>
+      <p id="beatError" role="alert"></p>
+      <button class="btn primary" type="submit">Apply rhythm</button>
+    </form>
+  </dialog>
   <!-- Help and attribution are available in both distributions. -->
   <dialog id="help" aria-labelledby="helpTitle">
     <div class="modal-head"><h2 id="helpTitle">How to use the word finder</h2><button class="plain icon-only dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
@@ -204,6 +281,11 @@
       <p><b>Syllables</b> counts groups separated by <b>|</b> and compares only their first keys. For example, <b>f|j|j</b> can match <b>to|morr|ow</b> by hand. Turn off both pattern switches to match only the syllable count. Copying uses the result’s own breaks.</p>
       <p>When you enter an unmarked dictionary word, syllable mode uses its stored breaks. Other unmarked inputs count as one syllable. Use <b>Add break</b> or type <b>|</b> to specify your own.</p>
       <p>Built-in breaks are estimates. To correct one, add a marked word to <b>My dictionary</b>. Put the break before a vowel where possible, as in <b>to|morr|ow</b>. Keep a word like <b>day</b> together in <b>yest|er|day</b>.</p>
+      <h3>Rhythm</h3>
+      <p>In <b>Syllables</b>, leave the pattern empty to search by rhythm alone. Select a block and set its length in beats, or choose <b>Type rhythm</b>. Use + and − to change the count. When you enter a pattern, its syllables set the count instead.</p>
+      <p>The timeline shows your word or the first match. Hover over a word or focus it to preview its syllables. <b>Play loop</b> clicks at the start of each syllable. <b>Metronome</b> adds a lower click every quarter note. Open rhythm settings to switch to sheet music.</p>
+      <p><b>Rhythm fit</b> compares the slowest and fastest syllables in letters per beat. Equal rates give 100%. Four quarters give <b>ru|ta|ba|ga</b> 100% and <b>hib|ern|at|ors</b> 80%. Changing BPM changes playback speed and leaves the proportions intact.</p>
+      <p><b>Typing difficulty</b> estimates QWERTY effort from 0 to 100. Longer words, pinky keys, reaching across rows, same-hand runs and repeated fingers raise the score. Use the same minimum and maximum to select one difficulty or word length.</p>
       <h3>Matching rules</h3>
       <p><b>Hands</b> match each letter to its side of the keyboard. Purple is left and mint is right.</p>
       <p><b>Fingers</b> match the exact finger on the same hand. Each index finger covers two columns.</p>

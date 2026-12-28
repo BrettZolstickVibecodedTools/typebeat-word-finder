@@ -9,10 +9,12 @@ import { $, format, notify, setupDialogs } from './ui.js';
 export function start(words) {
   const lists = loadLists();
   const dictionary = createDictionary(words, lists);
-  const controls = setupControls(search);
+  const controls = setupControls(search, dictionary.patternKeys);
   const collections = setupCollections(lists, { reindex, toggleStar });
   const results = setupResults(lists, {
     example: controls.example,
+    clearFilters: controls.clearFilters,
+    preview: controls.preview,
     addWords: () => collections.open('custom'),
     anyPattern: () => controls.setStrength(0),
     allowRepeats() {
@@ -26,7 +28,7 @@ export function start(words) {
   function search() {
     const query = controls.query();
     const result = dictionary.search(query);
-    controls.display(result.keys);
+    controls.display(result.keys, result.count);
     results.show(result, query);
   }
 

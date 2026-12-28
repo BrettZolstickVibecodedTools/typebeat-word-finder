@@ -11,32 +11,46 @@ export function setupResults(lists, actions) {
   let shown;
 
   function copyText(item) {
-    return outputFor(item.entry, state.input, state.syllableMode);
+    return outputFor(item.entry, state.keys ? state.input : '', state.syllableMode);
+  }
+
+  function restorePreview() {
+    actions.preview(state.guide || state.matches[0]?.entry.marked);
   }
 
   function tiles(from, to) {
     const fragment = document.createDocumentFragment();
     for (const item of state.matches.slice(from, to)) {
       const word = item.entry.word;
-      fragment.append(wordTile({
+      const tile = wordTile({
         word,
         clipboardText: copyText(item),
         saved: lists.favorites.has(word),
         added: lists.custom.has(word),
         misses: item.misses,
+        difficulty: item.entry.difficulty,
+        fit: item.fit,
         onStar: actions.toggleStar,
-      }));
+      });
+      if (state.syllableMode) {
+        const preview = () => actions.preview(item.entry.marked);
+        tile.addEventListener('mouseenter', preview);
+        tile.addEventListener('focusin', preview);
+        tile.addEventListener('mouseleave', restorePreview);
+        tile.addEventListener('focusout', restorePreview);
+      }
+      fragment.append(tile);
     }
     return fragment;
   }
 
   function showEmpty() {
-    const { keys, missing, blockedByRepeat, syllableMode } = state;
+    const { count, missing, blockedByRepeat, syllableMode, filtered, filters } = state;
     const retry = $('retry');
     const note = $('emptyNote');
-    $('emptyTitle').textContent = keys ? 'No matching words' : 'Start with a key pattern';
+    $('emptyTitle').textContent = count ? 'No matching words' : 'Start with a key pattern';
 
-    if (!keys) {
+    if (!count) {
       note.textContent = syllableMode
         ? 'Type one or more keys per syllable, separated by |.'
         : 'Type letters or click the keys above to find words.';
@@ -46,6 +60,13 @@ export function setupResults(lists, actions) {
       note.textContent = 'No entries have this many ' + (syllableMode ? 'syllables.' : 'letters.');
       retry.textContent = 'Add words';
       retry.onclick = actions.addWords;
+    } else if (filtered) {
+      const reversed = filters.minDifficulty > filters.maxDifficulty ||
+        (syllableMode && filters.minLength > filters.maxLength);
+      note.textContent = reversed ? 'The minimum must be at most the maximum.'
+        : 'No words meet these filters. Try a wider range.';
+      retry.textContent = 'Clear filters';
+      retry.onclick = actions.clearFilters;
     } else if (blockedByRepeat) {
       note.textContent = 'All candidates use the same finger twice in a row.';
       retry.textContent = 'Allow same-finger repeats';
@@ -59,6 +80,7 @@ export function setupResults(lists, actions) {
 
   function render() {
     rank(state.matches, lists);
+    if (state.syllableMode) restorePreview();
     const count = state.matches.length;
     $('count').textContent = format(count);
     $('announcement').textContent = count === 1 ? '1 matching word' : format(count) + ' matching words';
@@ -76,16 +98,17 @@ export function setupResults(lists, actions) {
     shown = FIRST_PAGE;
     const { keys, syllableMode, input, rules, strength } = state;
     const width = syllableMode
-      ? Math.min(300, Math.max(190, keys.length * 34 + 94))
+      ? Math.min(300, Math.max(205, state.count * 34 + 94))
       : Math.min(720, keys.length * 13 + 83);
     $('grid').style.setProperty('--tile-width', `max(var(--base-width, 164px), ${width}px)`);
 
     const hint = $('modeHint');
     hint.hidden = !syllableMode && !input.includes('|');
     if (syllableMode) {
-      hint.textContent = (rules.hands || rules.fingers) && strength !== 0
-        ? 'Use | between syllables, as in f|j|j. Only the first key of each syllable sets the pattern.'
-        : 'Matching by syllable count. Copied words use their own breaks.';
+      hint.textContent = !keys ? 'Rhythm only. Add a key pattern like f|j|j to match hands or fingers.'
+        : (rules.hands || rules.fingers) && strength !== 0
+          ? 'Only the first key of each syllable sets the pattern. Use | between syllables.'
+          : 'Matching by syllable count. Copied words use their own breaks.';
     } else {
       hint.textContent = 'Copied words keep your | marks in the same positions.';
     }

@@ -34,12 +34,36 @@ export function initials(marked) {
   return marked.split('|').map(part => part.slice(0, 1)).join('');
 }
 
+// A repeatable estimate of QWERTY effort, independent of tempo and syllable marks.
+export function typingDifficulty(word) {
+  let effort = 0;
+  let previousRow;
+  for (let i = 0; i < word.length; i++) {
+    const key = word[i];
+    const row = 'qwertyuiop'.includes(key) ? 0 : 'asdfghjkl'.includes(key) ? 1 : 2;
+    const column = finger[key];
+    if (row !== 1) effort++;
+    if (column === 0 || column === 7) effort += 2; // Pinky reach.
+    if (i) {
+      const previous = word[i - 1];
+      effort += 3; // Each additional keystroke takes time.
+      if (hand(previous) === hand(key)) {
+        effort += 2 + Math.abs(previousRow - row);
+        if (finger[previous] === column) effort += previous === key ? 4 : 8;
+      }
+    }
+    previousRow = row;
+  }
+  return Math.min(100, effort);
+}
+
 export function makeEntry(marked) {
   const word = bare(marked);
   return {
     word,
     marked: marked.split('|').filter(Boolean).join('|'),
     initials: initials(marked),
+    difficulty: typingDifficulty(word),
     repeats: repeatsFinger(word), // Check the whole word, including pairs across syllables.
   };
 }

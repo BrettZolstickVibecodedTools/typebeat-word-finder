@@ -2801,7 +2801,7 @@ an|al|og|ize
 an|al|og|ous
 an|al|og|ousn|ess
 an|al|ogue
-an|al|og|y
+an|al|o|gy
 an|alph|ab|et|ic
 an|al|ys|and
 an|al|ys|es
@@ -47912,7 +47912,7 @@ rustl|er
 rustpr|oof
 rust|y
 rut
-rut|ab|ag|a
+ru|ta|ba|ga
 rut|ac|eous
 ruth
 ruth|en|ic

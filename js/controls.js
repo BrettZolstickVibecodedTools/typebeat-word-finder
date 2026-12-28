@@ -1,18 +1,64 @@
 import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js';
 import { $, makeButton, notify } from './ui.js';
+import { setupRhythm } from './editor.js';
+
+function setupFilters(onChange) {
+  const fit = $('minFit');
+  const percent = $('fitValue');
+  const fields = document.querySelectorAll('.filters input[type=number]');
+  function value(field) {
+    const number = field.value === '' ? Number(field.defaultValue) : Math.round(field.valueAsNumber);
+    return Math.min(Number(field.max), Math.max(Number(field.min), number));
+  }
+  function clear() {
+    for (const field of fields) field.value = field.defaultValue;
+    fit.value = 0;
+    onChange();
+  }
+  $('clearFilters').onclick = clear;
+  fit.oninput = () => {
+    percent.value = fit.value;
+    onChange();
+  };
+  for (const field of fields) {
+    field.onfocus = () => field.select();
+    field.oninput = () => {
+      if (field === percent) fit.value = value(field);
+      onChange();
+    };
+    field.onblur = () => { field.value = value(field); };
+    field.onkeydown = event => { if (event.key === 'Enter') field.blur(); };
+  }
+  return {
+    clear,
+    read(syllables) {
+      $('fitFilter').hidden = $('lengthFilter').hidden = !syllables;
+      return {
+        minDifficulty: value($('minDifficulty')), maxDifficulty: value($('maxDifficulty')),
+        minLength: value($('minLength')), maxLength: value($('maxLength')),
+        minFit: Number(fit.value),
+      };
+    },
+  };
+}
 
 // Both input methods use the same text field, cursor position and change handler.
-export function setupControls(onChange) {
+export function setupControls(onChange, patternKeys) {
   const pattern = $('pattern');
   const range = $('strength');
   const amount = $('amount');
   const keys = new Map();
   let syllableMode = false;
+  let usingExample = true;
+  const editor = setupRhythm(onChange);
+  const filters = setupFilters(onChange);
 
   function query() {
     return {
       input: pattern.value,
       syllableMode,
+      rhythm: editor.read(syllableMode, patternKeys(pattern.value, syllableMode).length),
+      filters: filters.read(syllableMode),
       strength: Number(range.value),
       rules: {
         hands: $('hands').checked,
@@ -37,6 +83,7 @@ export function setupControls(onChange) {
   }
 
   function typeKey(key) {
+    usingExample = false;
     const end = pattern.selectionEnd;
     let start = pattern.selectionStart;
     if (key === 'Backspace' && start === end) start = Math.max(0, start - 1);
@@ -84,7 +131,7 @@ export function setupControls(onChange) {
     });
   }
 
-  function display(compared) {
+  function display(compared, count) {
     const sequence = Array.from(compared, key => {
       const label = document.createElement('span');
       label.className = side(key);
@@ -96,16 +143,18 @@ export function setupControls(onChange) {
     $('sequence').scrollLeft = $('sequence').scrollWidth;
     $('patternReadout').textContent = Array.from(compared, side).join(', ');
     const unit = syllableMode ? 'syllable' : 'letter';
-    $('length').textContent = compared.length + ' ' + unit + (compared.length === 1 ? '' : 's');
+    $('length').textContent = count + ' ' + unit + (count === 1 ? '' : 's');
     $('clear').hidden = !pattern.value;
     for (const [key, button] of keys) button.classList.toggle('lit', compared.includes(key));
   }
 
   function switchMode(useSyllables) {
     syllableMode = useSyllables;
+    // The initial letters demo is not a one-syllable pattern. Keep user input intact.
+    if (usingExample) pattern.value = useSyllables ? '' : 'fjfj';
     $('lettersMode').setAttribute('aria-pressed', String(!useSyllables));
     $('syllablesMode').setAttribute('aria-pressed', String(useSyllables));
-    pattern.placeholder = useSyllables ? 'f|j|j' : 'Type a pattern…';
+    pattern.placeholder = useSyllables ? 'Optional, e.g. f|j|j' : 'Type a pattern…';
     updatePattern();
   }
 
@@ -154,8 +203,12 @@ export function setupControls(onChange) {
   $('lettersMode').onclick = () => switchMode(false);
   $('syllablesMode').onclick = () => switchMode(true);
   pattern.maxLength = MAX_INPUT;
-  pattern.addEventListener('input', updatePattern);
+  pattern.addEventListener('input', () => {
+    usingExample = false;
+    updatePattern();
+  });
   $('clear').onclick = () => {
+    usingExample = false;
     pattern.value = '';
     pattern.focus();
     updatePattern();
@@ -185,8 +238,9 @@ export function setupControls(onChange) {
   document.querySelector('[data-value="100"]').classList.add('current');
 
   return {
-    query, display, setStrength,
+    query, display, setStrength, clearFilters: filters.clear, preview: editor.labelNotes,
     example() {
+      usingExample = false;
       pattern.value = syllableMode ? 'f|j|j' : 'fjfj';
       updatePattern();
     },

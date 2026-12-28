@@ -1,4 +1,4 @@
-import { bare, side } from './matcher.js';
+import { bare, side, typingDifficulty } from './matcher.js';
 
 export const $ = id => document.getElementById(id);
 export const format = number => number.toLocaleString('en-US');
@@ -61,19 +61,33 @@ export function makeButton(className, label, iconName) {
 }
 
 // The button shows plain letters. Only its clipboard value carries the syllable marks.
-export function wordTile({ word, clipboardText, saved, added, misses, onRemove, onStar }) {
+export function wordTile({ word, clipboardText, saved, added, misses, fit,
+  difficulty = typingDifficulty(word), onRemove, onStar }) {
   const tile = document.createElement('div');
   tile.className = 'word' + (saved && !onRemove ? ' saved' : '') + (added ? ' custom' : '');
   tile.dataset.word = word;
   const text = makeButton('letters', 'Copy ' + word);
   if (added) text.title += ' · Custom word';
   if (misses) text.title += ' · ' + misses + (misses === 1 ? ' missed check' : ' missed checks');
+  const spelling = document.createElement('span');
+  spelling.className = 'spelling';
   for (const key of word) {
     const glyph = document.createElement('span');
     glyph.textContent = key;
     glyph.className = side(key);
-    text.append(glyph);
+    spelling.append(glyph);
   }
+  const scores = document.createElement('span');
+  scores.className = 'scores';
+  if (fit != null) {
+    const timing = document.createElement('span');
+    timing.textContent = fit + '% fit';
+    scores.append(timing);
+  }
+  scores.append('Difficulty ' + difficulty);
+  text.append(spelling, scores);
+  text.setAttribute('aria-label', 'Copy ' + word + (fit == null ? '' : ', rhythm fit ' + fit + '%') +
+    ', typing difficulty ' + difficulty + ' out of 100');
   text.onclick = () => copyWords([clipboardText]);
   tile.append(text);
 

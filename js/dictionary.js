@@ -1,4 +1,5 @@
 import { bare, compileRules, initials, makeEntry, validEntry } from './matcher.js';
+import { rhythmFit } from './rhythm.js';
 
 // Each index holds references to the same entry objects, grouped by the count a search needs.
 function append(index, count, entry) {
@@ -53,25 +54,50 @@ export function createDictionary(text, lists) {
     return lookup(input)?.initials ?? input.slice(0, 1); // Unmarked unknown inputs count once.
   }
 
-  function search({ input, syllableMode, rules, strength }) {
+  function search({ input, syllableMode, rules, strength, rhythm, filters = {} }) {
     const keys = patternKeys(input, syllableMode);
     const index = syllableMode ? bySyllables : byLength;
-    const candidates = index.get(keys.length) ?? [];
+    const ticks = syllableMode ? rhythm : null;
+    const count = keys.length || ticks?.length || 0;
+    const candidates = index.get(count) ?? [];
     const score = compileRules(keys, rules, strength);
+    const { minLength = 1, maxLength = 64, minDifficulty = 0, maxDifficulty = 100, minFit = 0 } = filters;
+    // Keep the original dictionary order for pattern searches with the fit filter off.
+    const rankByFit = ticks && (!keys || minFit > 0);
     const matches = [];
     let blockedByRepeat = Boolean(candidates.length && rules.repeats);
+    let filtered = false;
 
     for (const entry of candidates) {
       if (!entry.repeats) blockedByRepeat = false;
+      // Without a key pattern the rhythm supplies the count. Repeats still apply.
+      if (!keys && rules.repeats && entry.repeats) continue;
       const pattern = syllableMode ? entry.initials : entry.word;
-      const misses = score(pattern, entry.repeats);
-      if (misses >= 0) matches.push({ entry, misses, order: misses });
+      const misses = keys ? score(pattern, entry.repeats) : 0;
+      if (misses < 0) continue;
+      if (entry.difficulty < minDifficulty || entry.difficulty > maxDifficulty ||
+          (syllableMode && (entry.word.length < minLength || entry.word.length > maxLength))) {
+        filtered = true;
+        continue;
+      }
+      const fit = ticks ? rhythmFit(entry.marked, ticks) : null;
+      if (ticks && fit < minFit) {
+        filtered = true;
+        continue;
+      }
+      // Preserve pattern accuracy first, then prefer a more even typing rate.
+      matches.push({ entry, misses, fit, order: misses * 101 + (rankByFit ? 100 - fit : 0) });
     }
-    return { keys, matches, missing: !candidates.length, blockedByRepeat };
+    // A spelled-out word is useful as a timing guide even when a filter hides it.
+    let guide;
+    if (ticks && keys && bare(input).length > count) {
+      guide = input.includes('|') ? input.split('|').filter(Boolean).join('|') : lookup(input)?.marked;
+    }
+    return { keys, count, matches, guide, missing: !candidates.length, blockedByRepeat, filtered };
   }
 
   rebuild();
-  return { size: builtIn.size, lookup, rebuild, search, isBuiltIn: word => builtIn.has(word) };
+  return { size: builtIn.size, lookup, patternKeys, rebuild, search, isBuiltIn: word => builtIn.has(word) };
 }
 
 // Ranking applies only to words that passed the active rules.
