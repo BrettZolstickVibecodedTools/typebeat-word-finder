@@ -1,50 +1,41 @@
-import { MAX_LETTERS } from './matcher.js';
-import { BEAT, DURATIONS, parseBeats, timeline } from './rhythm.js';
-import { createPlayer } from './player.js';
-import { $, makeButton, notify } from './ui.js';
+import { MAX_LETTERS } from './matcher.js?v=3';
+import { BEAT, DURATIONS, timeline } from './rhythm.js?v=3';
+import { createPlayer } from './player.js?v=3';
+import { names, noteSymbol } from './notation.js?v=3';
+import { note, quarters, copyScore, spans, MAX_TICKS, parseScore, formatScore,
+  symbolsFor, mergeAt, subdivide, retime } from './score.js?v=3';
+import { $, makeButton, notify } from './ui.js?v=3';
 
 const notationKey = 'typebeat.sheet-music';
-const names = ['Sixteenth', 'Eighth', 'Dotted eighth', 'Quarter', 'Dotted quarter', 'Half', 'Dotted half', 'Whole'];
-const fractions = ['¼', '½', '¾', '1', '1½', '2', '3', '4'];
-
-// Draw the rhythm on one pitch. SVG avoids relying on a music font being installed.
-function noteSymbol(ticks) {
-  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  svg.setAttribute('viewBox', '0 0 30 44');
-  svg.setAttribute('aria-hidden', 'true');
-  const hollow = ticks >= 8;
-  const head = ticks === 16 ? 7 : 5;
-  let paths = `<ellipse cx="10" cy="34" rx="${head}" ry="3.6" transform="rotate(-20 10 34)"
-    fill="${hollow ? 'none' : 'currentColor'}" stroke="currentColor" stroke-width="2"/>`;
-  if (ticks < 16) paths += '<path stroke="currentColor" stroke-width="2" d="M15 33V6"/>';
-  const flag = '<path fill="currentColor" d="M14 6c2 8 15 8 8 21 3-10-6-10-8-13z"/>';
-  if (ticks < 4) paths += flag;
-  if (ticks === 1) paths += '<g transform="translate(0 7)">' + flag + '</g>';
-  if ([3, 6, 12].includes(ticks)) paths += '<circle fill="currentColor" cx="23" cy="30" r="2"/>';
-  svg.innerHTML = paths;
-  return svg;
-}
+const percent = value => (value * 100) + '%';
 
 export function setupRhythm(onChange) {
-  const sheet = $('sheetMusic');
   const play = $('playRhythm');
   const tempo = $('bpm');
   const metro = $('metronome');
   const track = $('track');
+  const viewport = $('timeline');
   const notes = $('notes');
+  const handles = $('dividers');
   const ruler = $('ruler');
-  const durations = $('durations');
+  const palette = $('durations');
   const playhead = $('playhead');
   const beats = $('beatsDialog');
-  const values = Array(MAX_LETTERS).fill(BEAT);
-  let count = 4;
-  let selected = 0;
-  let patternCount = 0;
+  let score = quarters(4);
+  let keyCount = 0;
+  let selected = BEAT;
+  let writingRest = false;
+  let caret = 0;
+  let zoom = 1;
+  let sheet = false;
   let preview = '';
-  const ticks = () => values.slice(0, count);
-
-  try { sheet.checked = localStorage.getItem(notationKey) === 'true'; }
-  catch { /* The toggle still works without storage. */ }
+  let drag;
+  const past = [];
+  const future = [];
+  const snap = () => Number($('snap').value);
+  const total = () => timeline(spans(score)).total;
+  try { sheet = localStorage.getItem(notationKey) === 'true'; }
+  catch { /* Storage is optional. */ }
 
   function playbackUI(playing) {
     play.querySelector('use').setAttribute('href', playing ? '#i-stop' : '#i-play');
@@ -53,17 +44,20 @@ export function setupRhythm(onChange) {
   }
 
   const player = createPlayer(fraction => {
-    playhead.style.left = (fraction * 100) + '%';
-    const viewport = $('timeline');
+    playhead.style.left = percent(fraction);
     const x = fraction * track.offsetWidth;
     if (x < viewport.scrollLeft || x > viewport.scrollLeft + viewport.clientWidth) {
       viewport.scrollLeft = Math.max(0, x - 20);
     }
   }, () => playbackUI(false));
 
+  function bpm() {
+    return Math.min(400, Math.max(20, Math.round(Number(tempo.value) || 120)));
+  }
+
   async function startPlayback() {
     try {
-      const started = player.play(ticks(), Number(tempo.value), metro.checked);
+      const started = player.play(spans(score), bpm(), metro.checked);
       playbackUI(true);
       await started;
     } catch {
@@ -74,7 +68,7 @@ export function setupRhythm(onChange) {
 
   play.onclick = () => player.playing ? player.stop() : startPlayback();
   tempo.onchange = () => {
-    tempo.value = Math.min(400, Math.max(20, Math.round(Number(tempo.value) || 120)));
+    tempo.value = bpm();
     if (player.playing) startPlayback();
   };
   tempo.onkeydown = event => { if (event.key === 'Enter') tempo.blur(); };
@@ -85,139 +79,369 @@ export function setupRhythm(onChange) {
   function labelNotes(marked) {
     preview = marked || '';
     const parts = preview.split('|');
-    Array.from(notes.children).forEach((button, i) => {
-      const name = names[DURATIONS.indexOf(values[i])];
-      button.lastElementChild.textContent = parts[i] || i + 1;
-      button.title = 'Syllable ' + (i + 1) + (parts[i] ? ' · ' + parts[i] : '') + ' · ' + name + ' note';
-      button.setAttribute('aria-label', button.title);
-    });
-  }
-
-  function select(index) {
-    selected = index;
-    $('beatLabel').textContent = 'Syllable ' + (index + 1) + (sheet.checked ? ' · Note' : ' · Beats');
-    Array.from(notes.children).forEach((button, i) => button.setAttribute('aria-pressed', i === index));
-    Array.from(durations.children).forEach((button, i) => {
-      button.setAttribute('aria-pressed', DURATIONS[i] === values[index]);
-    });
-  }
-
-  function drawTrack() {
-    const { total } = timeline(ticks());
-    const length = total / BEAT;
-    $('rhythmSummary').textContent = count + (count === 1 ? ' syllable' : ' syllables') +
-      ' · ' + length + (length === 1 ? ' beat' : ' beats');
-    track.classList.toggle('sheet', sheet.checked);
-    // Preserve the exact width ratios even when short notes need horizontal scrolling.
-    const tickWidth = Math.max(13, 48 / Math.min(...ticks()));
-    track.style.minWidth = Math.ceil(tickWidth * total) + 'px';
-    track.style.setProperty('--tick', (100 / total) + '%');
-    ruler.replaceChildren();
-    for (let i = 0; i < total; i += BEAT) {
-      const label = document.createElement('span');
-      label.style.left = (100 * i / total) + '%';
-      label.textContent = i / BEAT + 1;
-      ruler.append(label);
+    let index = 0;
+    for (const block of notes.children) {
+      if (block.dataset.rest) continue;
+      const label = parts[index] || index + 1;
+      block.lastElementChild.textContent = label;
+      const beats = score[index].duration / BEAT;
+      block.title = 'Syllable ' + (index + 1) + ' · ' + label + ' · ' + beats + (beats === 1 ? ' beat' : ' beats');
+      block.setAttribute('aria-label', block.title);
+      index++;
     }
-    notes.replaceChildren();
-    ticks().forEach((duration, i) => {
-      const button = makeButton('note', 'Syllable ' + (i + 1));
-      button.style.flex = duration + ' 0 0px';
-      if (sheet.checked) button.append(noteSymbol(duration));
-      button.append(document.createElement('span'));
-      button.onclick = () => select(i);
-      notes.append(button);
-    });
-    labelNotes(preview);
-    select(Math.min(selected, count - 1));
-    $('removeNote').disabled = !!patternCount || count <= 1;
-    $('addNote').disabled = !!patternCount || count >= MAX_LETTERS;
-    $('rhythmHint').textContent = 'Select a syllable to change its duration. ' +
-      (patternCount ? 'Your key pattern sets the count. Clear it to use + or −.' : 'Use + or − to change the syllable count.');
   }
 
-  function update() {
+  function updateHistory() {
+    $('undo').disabled = !past.length;
+    $('redo').disabled = !future.length;
+  }
+
+  function commit(next) {
+    if (next.length > MAX_LETTERS || timeline(spans(next)).total > MAX_TICKS) {
+      notify('A rhythm can have up to 64 syllables and 256 beats.');
+      return;
+    }
+    if (!next.length || formatScore(next) === formatScore(score)) return;
+    past.push(score);
+    if (past.length > 100) past.shift();
+    future.length = 0;
+    apply(next);
+  }
+
+  function apply(next) {
     player.stop();
-    drawTrack();
+    score = next;
+    caret = Math.min(caret, total());
+    draw();
     onChange();
   }
 
-  function buildPalette() {
-    durations.replaceChildren();
+  $('undo').onclick = () => {
+    if (!past.length) return;
+    future.push(score);
+    apply(past.pop());
+  };
+  $('redo').onclick = () => {
+    if (!future.length) return;
+    past.push(score);
+    apply(future.pop());
+  };
+
+  function position(clientX) {
+    const rect = track.getBoundingClientRect();
+    const tick = (clientX - rect.left) / rect.width * total();
+    return Math.max(0, Math.min(total(), Math.round(tick / snap()) * snap()));
+  }
+
+  function setCaret(tick) {
+    caret = Math.max(0, Math.min(total(), tick));
+    $('caret').style.left = percent(caret / total());
+    $('caret').hidden = sheet;
+  }
+
+  function divide(fallback) {
+    const next = copyScore(score);
+    if (subdivide(next, caret, snap(), fallback)) commit(next);
+    else notify('Choose a point inside a syllable or use a finer snap.');
+  }
+
+  function merge(index) {
+    const next = copyScore(score);
+    if (mergeAt(next, index)) commit(next);
+  }
+
+  function eraseRest(index) {
+    const next = copyScore(score);
+    next[index].duration += next[index].rest;
+    next[index].rest = 0;
+    commit(next);
+  }
+
+  function handle(index, edge, tick, length) {
+    const split = edge === 'split';
+    const button = makeButton('divider ' + edge, (split ? 'Syllable break' : 'Pause edge') +
+      ' at ' + tick / BEAT + ' beats. Drag or use arrows. Double-click to remove.');
+    button.style.left = percent(tick / length);
+    button.onpointerdown = event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      event.preventDefault();
+      viewport.focus({ preventScroll: true });
+      player.stop();
+      drag = { index, edge, tick, id: event.pointerId, pause: split && event.shiftKey };
+      // Capture on the lane so redrawing the divider does not break a drag.
+      track.setPointerCapture(event.pointerId);
+    };
+    button.ondblclick = () => split ? merge(index) : eraseRest(index);
+    button.onkeydown = event => {
+      if (event.key === 'Delete' || event.key === 'Backspace') {
+        event.preventDefault();
+        split ? merge(index) : eraseRest(index);
+      } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        const offset = event.key === 'ArrowLeft' ? -snap() : snap();
+        const focus = Array.from(handles.children).indexOf(button);
+        commit(retime(score, index, edge, offset, split && event.shiftKey));
+        handles.children[focus]?.focus();
+      }
+    };
+    handles.append(button);
+  }
+
+  track.onpointermove = event => {
+    if (drag?.id !== event.pointerId) return;
+    const { index, edge, tick, pause } = drag;
+    drag.next = retime(score, index, edge, position(event.clientX) - tick, pause);
+    drawLane(drag.next);
+  };
+  track.onpointerup = event => {
+    if (drag?.id !== event.pointerId) return;
+    const next = drag.next;
+    drag = null;
+    if (next) commit(next);
+  };
+  track.onlostpointercapture = () => {
+    if (drag) { drag = null; draw(); }
+  };
+
+  function write(index, rest) {
+    const next = copyScore(score);
+    if (rest || writingRest) next[index].rest = selected;
+    else next[index].duration = selected;
+    commit(next);
+  }
+
+  function block(index, ticks, rest = false) {
+    const button = makeButton('note' + (rest ? ' pause' : ''), rest ? 'Pause after syllable ' + (index + 1) : 'Syllable ' + (index + 1));
+    button.style.flex = ticks + ' 0 0px';
+    if (rest) button.dataset.rest = 'true';
+    if (sheet) {
+      let offset = 0;
+      for (const piece of symbolsFor(ticks)) {
+        const symbol = noteSymbol(piece, rest);
+        symbol.style.left = 'calc(' + percent(offset / ticks) + ' + 3px)';
+        if (!rest && offset + piece < ticks) {
+          const tie = document.createElement('i');
+          tie.style.left = 'calc(' + percent(offset / ticks) + ' + 13px)';
+          tie.style.width = percent(piece / ticks);
+          button.append(tie);
+        }
+        offset += piece;
+        button.append(symbol);
+      }
+    }
+    const label = document.createElement('span');
+    if (rest) label.textContent = 'Rest';
+    button.append(label);
+    button.onclick = event => {
+      if (sheet) write(index, rest);
+      else if (!rest) {
+        const tick = event.detail ? position(event.clientX) : timeline(spans(score)).starts[index] + Math.floor(ticks / 2);
+        setCaret(tick);
+        viewport.focus({ preventScroll: true });
+        divide(false);
+      }
+    };
+    if (rest && !sheet) button.ondblclick = () => eraseRest(index);
+    notes.append(button);
+  }
+
+  function drawLane(items) {
+    const { starts, total } = timeline(spans(items));
+    notes.replaceChildren();
+    handles.replaceChildren();
+    items.forEach(({ duration, rest }, i) => {
+      block(i, duration);
+      if (rest) block(i, rest, true);
+      if (sheet) return;
+      if (rest) handle(i, 'start', starts[i] + duration, total);
+      if (i + 1 < items.length) handle(i, rest ? 'end' : 'split', starts[i + 1], total);
+    });
+    labelNotes(preview);
+  }
+
+  function draw() {
+    const length = total();
+    const count = score.length;
+    const beats = length / BEAT;
+    $('rhythmSummary').textContent = count + (count === 1 ? ' syllable' : ' syllables') +
+      ' · ' + beats + (beats === 1 ? ' beat' : ' beats');
+    $('sheetMusic').setAttribute('aria-pressed', sheet);
+    $('nativeMode').setAttribute('aria-pressed', !sheet);
+    $('gridTools').hidden = sheet;
+    $('staffTools').hidden = !sheet;
+    $('writeNext').hidden = !sheet;
+    track.classList.toggle('sheet', sheet);
+    const minTicks = Math.min(...spans(score));
+    track.style.minWidth = Math.ceil(length * Math.max(18, 42 / minTicks)) + 'px';
+    track.style.flexBasis = 'calc(' + (zoom * 100) + '% - ' + (sheet ? 56 : 0) + 'px)';
+    track.style.setProperty('--tick', percent(1 / length));
+    track.style.setProperty('--snap', percent(snap() / length));
+    ruler.replaceChildren();
+    for (let i = 0; i < length; i += BEAT) {
+      const label = document.createElement('span');
+      label.style.left = percent(i / length);
+      label.textContent = i / BEAT + 1;
+      ruler.append(label);
+    }
+    drawLane(score);
+    setCaret(caret);
+    $('merge').disabled = count < 2;
+    $('removeNote').disabled = count < 2 && !score.at(-1).rest;
+    $('addNote').disabled = $('writeNext').disabled = count >= MAX_LETTERS && !(sheet && writingRest);
+    $('rhythmHint').textContent = sheet
+      ? 'Choose a value, then click a note to replace it or + to append. A rest goes after a note.'
+      : 'Click to split · Drag a dotted line to retime · Double-click to remove · Shift-drag for a pause';
+    const conflict = keyCount && keyCount !== count;
+    $('timingWarning').hidden = !conflict;
+    $('conflict').textContent = conflict ? 'The key pattern has ' + keyCount + ' syllable(s). The rhythm has ' + count + '.' : '';
+    updateHistory();
+  }
+
+  function chooseValue(value) {
+    selected = value;
+    $('writeRest').setAttribute('aria-pressed', writingRest);
+    palette.replaceChildren();
     DURATIONS.forEach((duration, i) => {
-      const label = names[i] + ' note · ' + duration / BEAT + (duration === BEAT ? ' beat' : ' beats');
+      const label = names[i] + (writingRest ? ' rest' : ' note');
       const button = makeButton('', label);
-      if (sheet.checked) button.append(noteSymbol(duration));
-      else button.textContent = fractions[i];
+      button.append(noteSymbol(duration, writingRest));
+      button.setAttribute('aria-pressed', duration === selected);
       button.onclick = () => {
-        values[selected] = duration;
-        update();
+        selected = duration;
+        Array.from(palette.children).forEach((item, pos) => item.setAttribute('aria-pressed', pos === i));
       };
-      durations.append(button);
+      palette.append(button);
     });
   }
 
-  $('rhythmSettings').onclick = () => $('settingsDialog').showModal();
-  sheet.onchange = () => {
-    try { localStorage.setItem(notationKey, String(sheet.checked)); }
-    catch { /* Keep the current session's preference. */ }
-    buildPalette();
-    drawTrack();
+  function setView(useSheet) {
+    sheet = useSheet;
+    try { localStorage.setItem(notationKey, String(sheet)); }
+    catch { /* Keep the session preference. */ }
+    draw();
+  }
+  $('nativeMode').onclick = () => setView(false);
+  $('sheetMusic').onclick = () => setView(true);
+  $('writeRest').onclick = () => { writingRest = !writingRest; chooseValue(selected); draw(); };
+  $('snap').onchange = draw;
+  $('divide').onclick = () => divide(true);
+  $('merge').onclick = () => {
+    let smallest = Infinity;
+    let index = 0;
+    for (let i = 0; i < score.length - 1; i++) {
+      const size = score[i].duration + score[i + 1].duration;
+      if (size < smallest) { smallest = size; index = i; }
+    }
+    merge(index);
   };
-  $('addNote').onclick = () => {
-    values[count] = BEAT;
-    selected = count++;
-    update();
-    $('timeline').scrollLeft = track.offsetWidth;
+  ruler.onclick = event => {
+    setCaret(position(event.clientX));
+    viewport.focus({ preventScroll: true });
+  };
+  // Pointer capture sends a completed mouse double-click to the track itself.
+  track.ondblclick = event => {
+    if (event.target !== track || sheet) return;
+    const divider = Array.from(handles.children).find(item => {
+      const box = item.getBoundingClientRect();
+      return event.clientX >= box.left && event.clientX <= box.right;
+    });
+    divider?.ondblclick();
+  };
+  viewport.onwheel = event => {
+    if (event.shiftKey || event.ctrlKey || !viewport.contains(document.activeElement) ||
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    const x = event.clientX - viewport.getBoundingClientRect().left;
+    const ratio = (viewport.scrollLeft + x) / track.offsetWidth;
+    zoom = Math.min(8, Math.max(1, zoom * (event.deltaY < 0 ? 1.25 : 0.8)));
+    draw();
+    viewport.scrollLeft = ratio * track.offsetWidth - x;
+  };
+  $('composer').onkeydown = event => {
+    if (event.defaultPrevented || event.target.matches('select, input')) return;
+    const key = event.key.toLowerCase();
+    if ((event.ctrlKey || event.metaKey) && (key === 'z' || key === 'y')) {
+      $(event.shiftKey || key === 'y' ? 'redo' : 'undo').click();
+    } else if (event.ctrlKey || event.metaKey || event.altKey) return;
+    else if (!sheet && key === 'd') divide(true);
+    else if (key === ' ' && event.target === viewport) play.click();
+    else if (!sheet && (key === 'arrowleft' || key === 'arrowright')) {
+      setCaret(caret + (key === 'arrowleft' ? -snap() : snap()));
+    } else return;
+    event.preventDefault();
+  };
+
+  $('addNote').onclick = $('writeNext').onclick = () => {
+    const next = copyScore(score);
+    if (sheet && writingRest) next.at(-1).rest += selected;
+    else next.push(note(sheet ? selected : BEAT));
+    commit(next);
+    viewport.scrollLeft = viewport.scrollWidth;
   };
   $('removeNote').onclick = () => {
-    count--;
-    update();
+    const next = copyScore(score);
+    if (next.at(-1).rest) next.at(-1).rest = 0;
+    else next.pop();
+    commit(next);
   };
-  $('quarters').onclick = () => {
-    values.fill(BEAT);
-    update();
+  $('quarters').onclick = () => commit(quarters(keyCount || score.length));
+  $('clearRhythm').onclick = () => {
+    caret = 0;
+    if (sheet) {
+      // Start a fresh staff with the chosen value; subsequent clicks append notes.
+      writingRest = false;
+      chooseValue(selected);
+      commit([note(selected)]);
+    } else commit([note(total())]);
   };
+  $('fitPattern').onclick = () => commit(resize(keyCount));
+  $('removePattern').onclick = () => $('clear').click();
   $('typeRhythm').onclick = () => {
-    $('beatText').value = ticks().map(tick => tick / BEAT).join(' ');
-    $('beatError').textContent = patternCount ? 'Enter ' + count + ' durations to match your key pattern.' : '';
+    $('beatText').value = formatScore(score);
+    $('beatError').textContent = '';
     beats.showModal();
     $('beatText').select();
   };
   $('beatsForm').onsubmit = event => {
     event.preventDefault();
-    const next = parseBeats($('beatText').value, MAX_LETTERS);
-    if (!next || (patternCount && next.length !== patternCount)) {
-      $('beatError').textContent = !next ? 'Use 1 to 64 durations from the list above.'
-        : 'Enter ' + count + ' durations, or clear the key pattern to change the count.';
+    const next = parseScore($('beatText').value);
+    if (!next) {
+      $('beatError').textContent = 'Start with a note. Use multiples of 0.25, up to 64 notes and 256 beats.';
       return;
     }
-    count = next.length;
-    next.forEach((duration, i) => { values[i] = duration; });
-    selected = 0;
     beats.close();
-    update();
-    $('timeline').scrollLeft = 0;
+    commit(next);
+    viewport.scrollLeft = 0;
   };
 
-  buildPalette();
+  function resize(count) {
+    const resized = score.slice(0, count);
+    while (resized.length < count) resized.push(note());
+    return timeline(spans(resized)).total > MAX_TICKS ? quarters(count) : resized;
+  }
+
+  chooseValue(BEAT);
   return {
     labelNotes,
-    read(enabled, keyCount) {
-      const wasHidden = $('rhythm').hidden;
+    read(enabled, count) {
+      const entering = $('rhythm').hidden;
       $('rhythm').hidden = !enabled;
       if (!enabled) {
-        if (!wasHidden) player.stop();
+        if (!entering) player.stop();
         return null;
       }
-      // Keep existing durations while the user edits a partially entered pattern.
-      if (wasHidden || keyCount !== patternCount) {
+      if (entering || keyCount !== count) {
         player.stop();
-        patternCount = keyCount;
-        if (keyCount) count = keyCount;
-        drawTrack();
+        if (count && keyCount !== count && count !== score.length) {
+          past.push(score);
+          future.length = 0;
+          score = resize(count);
+        }
+        keyCount = count;
+        draw();
       }
-      return ticks();
+      // Pauses are outside the typing windows and never affect the fit score.
+      return score.map(item => item.duration);
     },
   };
 }
