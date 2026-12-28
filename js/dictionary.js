@@ -1,5 +1,5 @@
-import { bare, compileRules, initials, makeEntry, validEntry } from './matcher.js';
-import { rhythmFit } from './rhythm.js';
+import { bare, compileRules, initials, makeEntry, validEntry } from './matcher.js?v=3';
+import { rhythmFit } from './rhythm.js?v=3';
 
 // Each index holds references to the same entry objects, grouped by the count a search needs.
 function append(index, count, entry) {
@@ -59,6 +59,8 @@ export function createDictionary(text, lists) {
     const index = syllableMode ? bySyllables : byLength;
     const ticks = syllableMode ? rhythm : null;
     const count = keys.length || ticks?.length || 0;
+    // Do not silently discard a hand pattern when a grid edit changes the count.
+    if (ticks && ticks.length !== count) return { keys, count, matches: [], mismatch: true };
     const candidates = index.get(count) ?? [];
     const score = compileRules(keys, rules, strength);
     const { minLength = 1, maxLength = 64, minDifficulty = 0, maxDifficulty = 100, minFit = 0 } = filters;

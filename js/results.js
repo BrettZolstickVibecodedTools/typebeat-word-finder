@@ -1,6 +1,6 @@
-import { outputFor } from './matcher.js';
-import { rank, shuffle } from './dictionary.js';
-import { $, copyWords, format, wordTile } from './ui.js';
+import { outputFor } from './matcher.js?v=3';
+import { rank, shuffle } from './dictionary.js?v=3';
+import { $, copyWords, format, wordTile } from './ui.js?v=3';
 
 const FIRST_PAGE = 36;
 const NEXT_PAGE = 60;
@@ -50,7 +50,11 @@ export function setupResults(lists, actions) {
     const note = $('emptyNote');
     $('emptyTitle').textContent = count ? 'No matching words' : 'Start with a key pattern';
 
-    if (!count) {
+    if (state.mismatch) {
+      note.textContent = 'The rhythm and key pattern have different syllable counts.';
+      retry.textContent = 'Use pattern count';
+      retry.onclick = () => $('fitPattern').click();
+    } else if (!count) {
       note.textContent = syllableMode
         ? 'Type one or more keys per syllable, separated by |.'
         : 'Type letters or click the keys above to find words.';

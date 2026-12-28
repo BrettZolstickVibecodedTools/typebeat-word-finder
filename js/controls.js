@@ -1,8 +1,10 @@
-import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js';
-import { $, makeButton, notify } from './ui.js';
-import { setupRhythm } from './editor.js';
+import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=3';
+import { $, makeButton, notify } from './ui.js?v=3';
+import { setupDifficulty } from './difficulty.js?v=3';
+import { setupRhythm } from './editor.js?v=3';
 
 function setupFilters(onChange) {
+  const difficulty = setupDifficulty(onChange);
   const fit = $('minFit');
   const percent = $('fitValue');
   const fields = document.querySelectorAll('.filters input[type=number]');
@@ -12,6 +14,7 @@ function setupFilters(onChange) {
   }
   function clear() {
     for (const field of fields) field.value = field.defaultValue;
+    difficulty.reset();
     fit.value = 0;
     onChange();
   }
@@ -30,11 +33,12 @@ function setupFilters(onChange) {
     field.onkeydown = event => { if (event.key === 'Enter') field.blur(); };
   }
   return {
-    clear,
+    clear, resetDifficulty: difficulty.reset,
     read(syllables) {
+      $('fitFilter').parentElement.hidden = !syllables;
       $('fitFilter').hidden = $('lengthFilter').hidden = !syllables;
       return {
-        minDifficulty: value($('minDifficulty')), maxDifficulty: value($('maxDifficulty')),
+        ...difficulty.read(),
         minLength: value($('minLength')), maxLength: value($('maxLength')),
         minFit: Number(fit.value),
       };
@@ -161,6 +165,7 @@ export function setupControls(onChange, patternKeys) {
   function handleKey(event) {
     if (document.querySelector('dialog[open]') || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
     const focused = document.activeElement;
+    if (event.defaultPrevented || focused.closest('#composer')) return;
     if (focused !== pattern && focused.matches('textarea, input[type=number], input[type=text]')) return;
     if (event.key === '/' && focused !== pattern) {
       event.preventDefault();
@@ -229,6 +234,7 @@ export function setupControls(onChange, patternKeys) {
   });
   for (const name of ['hands', 'fingers', 'repeats']) $(name).onchange = onChange;
   $('reset').onclick = () => {
+    filters.resetDifficulty();
     $('hands').checked = true;
     $('fingers').checked = $('repeats').checked = false;
     setStrength(100);

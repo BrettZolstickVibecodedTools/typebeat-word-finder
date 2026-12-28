@@ -15,7 +15,7 @@
   gap: 12px 18px;
 }
 
-#rhythmSummary,#beatLabel,#rhythmHint {
+#rhythmSummary,#rhythmHint {
   font-size: .86rem;
   color: var(--muted);
 }
@@ -30,13 +30,11 @@
   min-height: 36px;
 }
 
+.transport .mode { margin-right: auto; }
+
 #playRhythm {
   min-width: 124px;
   height: 38px;
-}
-
-#rhythmSettings {
-  margin-left: -8px;
 }
 
 .tempo,.filters input[type=number],#beatText {
@@ -83,7 +81,8 @@
 
 /* Each note occupies its exact share of the lane. Marks never change its width. */
 #timeline {
-  margin: 14px 0;
+  display: flex;
+  margin: 11px 0;
   border-radius: 11px;
   background: #101119;
   border: 1px solid #383a48;
@@ -94,16 +93,19 @@
 
 #track {
   position: relative;
+  flex: none;
+  isolation: isolate;
   padding-bottom: 10px;
   background:
     repeating-linear-gradient(90deg,#c8cfed3b 0 1px,transparent 1px calc(var(--tick) * 4)),
-    repeating-linear-gradient(90deg,#bcc1ff17 0 1px,transparent 1px var(--tick));
+    repeating-linear-gradient(90deg,#bcc1ff17 0 1px,transparent 1px var(--snap));
 }
 
 #ruler {
   font: .74rem var(--mono);
   color: var(--muted);
   height: 25px;
+  cursor: crosshair;
 }
 
 #ruler span {
@@ -119,7 +121,8 @@
 .note {
   min-width: 0;
   position: relative;
-  height: 58px;
+  height: 72px;
+  cursor: crosshair;
   color: #101507;
   font: 1rem var(--mono);
   border-radius: 0;
@@ -129,20 +132,111 @@
   overflow: hidden;
   text-overflow: ellipsis;
   max-width: 94%;
+  pointer-events: none;
 }
 
-.note + .note::before {
-  content: "";
+#dividers,#caret,#playhead {
   position: absolute;
-  left: -1px;
-  top: 0;
-  bottom: 0;
-  border-left: 2px dashed #f8ffd3aa;
+  pointer-events: none;
+  inset: 25px 0 10px;
+  z-index: 2;
 }
 
-.note[aria-pressed=true] {
-  background: #e5f78c42;
-  box-shadow: inset 0 -3px #f1ffac;
+#caret {
+  background: var(--purple);
+  inset: 0 auto 0 0;
+  width: 2px;
+}
+
+.divider {
+  position: absolute;
+  height: 100%;
+  width: 18px;
+  margin-left: -9px;
+  justify-content: center;
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.divider::before {
+  content: "";
+  height: 100%;
+  border-left: 2px dashed #fbffdc;
+}
+
+.divider:hover::before,.divider:focus-visible::before {
+  border-left: 3px solid white;
+  filter: drop-shadow(0 0 3px #191a23);
+}
+
+.divider:not(.split)::before {
+  border-left-style: solid;
+  border-color: var(--gold);
+}
+
+.note.pause {
+  cursor: default;
+  background: repeating-linear-gradient(120deg,#282633 0 5px,#33313e 5px 10px);
+  color: var(--gold);
+  font-size: .78rem;
+}
+
+#gridTools,#staffTools,.history,#timingWarning,#gridTools label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+#composer {
+  margin-top: 16px;
+}
+
+.history {
+  margin-left: auto;
+  gap: 18px;
+}
+
+#gridTools label {
+  color: var(--muted);
+  font-size: .88rem;
+}
+
+#composer .btn,#snap,#timingWarning .btn {
+  height: 36px;
+  padding: 0 11px;
+  font-size: .88rem;
+  border-radius: 8px;
+  border: 1px solid #414153;
+  background-color: #232430;
+}
+
+#snap {
+  color: var(--text);
+  font: .88rem var(--mono);
+}
+
+#writeRest[aria-pressed=true],#composer .btn:hover {
+  background: #3a2e50;
+  color: var(--left);
+}
+
+#timingWarning {
+  margin-top: 12px;
+  color: var(--gold);
+  font-size: .9rem;
+}
+
+#writeNext {
+  flex: 0 0 56px;
+  color: var(--left);
+  background: #241d34;
+  font-size: 1.5rem;
+}
+
+#writeNext:hover {
+  background: #3a2e50;
 }
 
 .note:hover {
@@ -155,8 +249,7 @@
 }
 
 #playhead {
-  position: absolute;
-  pointer-events: none;
+  right: auto;
   top: 0;
   bottom: 0;
   width: 2px;
@@ -185,14 +278,24 @@
   flex-direction: column;
   align-items: flex-start;
   height: 78px;
+  cursor: pointer;
   justify-content: flex-end;
   font-size: .9rem;
   padding-bottom: 4px;
   color: var(--text);
 }
 
-.sheet .note + .note::before {
-  border: 0;
+.sheet .note i {
+  position: absolute;
+  top: 35px;
+  height: 8px;
+  border-bottom: 2px solid currentColor;
+  border-radius: 50%;
+}
+
+.sheet .note.pause {
+  background: #ffd17e09;
+  cursor: pointer;
 }
 
 .sheet .note span {
@@ -250,7 +353,6 @@
 
 .note-count {
   gap: 5px;
-  margin-right: auto;
 }
 
 .note-count button {
@@ -310,107 +412,176 @@
   margin-top: 20px;
 }
 
+/* Details float above a tile without shifting rows or changing copy behavior. */
+.word {
+  position: relative;
+}
+
 .scores {
-  display: flex;
-  gap: 3px 12px;
-  flex-wrap: wrap;
-  font: 400 .8rem/1.35 "DM Sans",sans-serif;
-  color: #aeafc4;
+  display: none;
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 4px);
+  left: 0;
+  gap: 10px;
+  padding: 6px 10px;
+  border: 1px solid #45475c;
+  border-radius: 8px;
+  box-shadow: 0 5px 14px #0007;
+  white-space: nowrap;
+  background: #101119;
+  color: var(--text);
+  font: 400 .82rem/1.35 "DM Sans",sans-serif;
   letter-spacing: 0;
   -webkit-text-stroke: 0;
-  margin-top: 3px;
+}
+
+.word:hover .scores,.word:focus-within .scores {
+  display: flex;
 }
 
 .scores span {
   color: var(--mint);
 }
 
-@media (max-width: 940px) {
-  .filters,.rhythm-edit,.transport {
-    gap: 10px 13px;
-  }
+.difficulty {
+  padding: 12px 0 10px;
+  border-top: 1px solid var(--border);
+}
 
-  .filters #fitFilter {
-    flex-basis: 100%;
-  }
+.difficulty .split,.difficulty .plain {
+  color: var(--muted);
+  font-size: .84rem;
+}
+
+.difficulty .plain:hover {
+  color: var(--white);
+}
+
+.limits {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  gap: 6px;
+}
+
+.limits input {
+  appearance: textfield;
+  border: 1px solid #404152;
+  border-radius: 8px;
+  background: #11121b;
+  font: .95rem var(--mono);
+  width: 5.2ch;
+  height: 34px;
+  text-align: center;
+  color: var(--mint);
+}
+
+.limits input:focus {
+  border-color: var(--mint);
+}
+
+.limits input::-webkit-inner-spin-button {
+  appearance: none;
+}
+
+#difficultyTrack {
+  position: relative;
+  height: 34px;
+  margin-top: 5px;
+  cursor: pointer;
+  touch-action: none;
+}
+
+#difficultyTrack::before {
+  content: "";
+  position: absolute;
+  inset: 14px 10px;
+  background: linear-gradient(90deg,#414253 var(--low),var(--mint) var(--low) var(--high),#414253 var(--high));
+  border-radius: 6px;
+}
+
+#difficultyTrack input {
+  appearance: none;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  pointer-events: none;
+}
+
+#difficultyTrack input::-webkit-slider-thumb {
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  background: var(--mint);
+  border: 2px solid #24333c;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #65dfcc22;
+}
+
+#difficultyTrack input::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: var(--mint);
+  border: 2px solid #24333c;
+  border-radius: 50%;
+  box-shadow: 0 0 0 3px #65dfcc22;
+}
+
+#difficultyTrack input:focus-visible {
+  outline: 1px solid var(--mint);
+  border-radius: 6px;
+}
+
+.rules .rule-list {
+  margin: 8px 0 10px;
+}
+
+.rules .rule {
+  min-height: 40px;
+}
+
+.rules .strength {
+  padding-top: 13px;
+}
+
+.rules #strength {
+  margin-top: 7px;
+}
+
+@media (max-width: 940px) {
+  .filters,.rhythm-edit,.transport { gap: 12px; }
+  .filters #fitFilter { flex-basis: 100%; }
+  .difficulty strong { font-size: .92rem; }
 }
 
 @media (max-width: 760px) {
-  .rhythm {
-    margin-top: 14px;
-  }
-
-  #rhythmSettings {
-    order: -1;
-    margin-left: auto;
-  }
-
-  .transport h2,#rhythmSummary {
-    order: -1;
-    margin-right: 0;
-  }
-
-  .transport::after {
-    content: "";
-    flex-basis: 100%;
-    order: -1;
-    height: 0;
-    margin-top: -10px;
-  }
-
-  #playRhythm {
-    margin-left: auto;
-    min-width: 105px;
-  }
-
-  #durations {
-    order: -1;
-    width: 100%;
-    grid-template-columns: repeat(8,minmax(0,1fr));
-  }
-
-  #beatLabel {
-    order: -2;
-    flex: 1;
-  }
-
-  .note-count {
-    order: -2;
-    margin: 0;
-  }
-
-  .filters {
-    justify-content: space-between;
-  }
+  .rhythm { margin-top: 14px; }
+  .transport .mode { margin: 0 0 0 auto; }
+  .transport h2 { flex: 1 0 34%; }
+  .history { margin: 0; }
+  #playRhythm { margin-left: auto; min-width: 100px; }
+  #staffTools { width: 100%; }
+  #durations { flex: 1; grid-template-columns: repeat(8,minmax(25px,1fr)); }
+  .filters { justify-content: space-between; }
 }
 
 @media (max-width: 480px) {
-  .transport,.rhythm-edit,.filters #fitFilter {
-    gap: 9px;
-  }
+  .transport,.rhythm-edit,.filters #fitFilter,#gridTools,#staffTools { gap: 8px; }
+  .transport h2 { font-size: 1.08rem; flex-basis: auto; }
+  .transport .mode button { padding-inline: 7px; font-size: .78rem; }
+  .transport .rule,.filters,#rhythmSummary { font-size: .81rem; }
+  .transport .rule { gap: 6px; }
+  #playRhythm { min-width: 0; padding-inline: 10px; }
+  .tempo { padding-inline: 6px; }
+  #durations { min-width: 100%; gap: 1px; }
+  #durations button { height: 38px; }
+  .rhythm-edit .plain { font-size: .82rem; }
+  #rhythmSummary { flex-basis: 100%; }
+}
 
-  #rhythmSummary,.transport .rule,#beatLabel,.filters {
-    font-size: .82rem;
-  }
-
-  .transport .rule {
-    gap: 6px;
-  }
-
-  #playRhythm {
-    min-width: 0;
-    padding-inline: 10px;
-  }
-
-  .tempo {
-    padding-inline: 6px;
-  }
-
-  #durations {
-    gap: 1px;
-  }
-
-  #durations button {
-    height: 38px;
-  }
+@media (max-width: 365px) {
+  .transport h2 .icon,#playRhythm .icon { display: none; }
+  .difficulty .section-head { flex-wrap: wrap; gap: 4px; }
 }

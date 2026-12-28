@@ -1,9 +1,9 @@
-import { createDictionary } from './dictionary.js';
-import { loadLists, saveLists } from './lists.js';
-import { setupControls } from './controls.js';
-import { setupResults } from './results.js';
-import { setupCollections } from './collections.js';
-import { $, format, notify, setupDialogs } from './ui.js';
+import { createDictionary } from './dictionary.js?v=3';
+import { loadLists, saveLists } from './lists.js?v=3';
+import { setupControls } from './controls.js?v=3';
+import { setupResults } from './results.js?v=3';
+import { setupCollections } from './collections.js?v=3';
+import { $, format, notify, setupDialogs } from './ui.js?v=3';
 
 // Connect the views here so none of them needs to import another view.
 export function start(words) {
@@ -100,7 +100,7 @@ async function boot() {
     $('startup').textContent = 'Loading the dictionary…';
     loadText('CREDITS.txt').then(text => { $('credits').textContent = text; })
       .catch(error => console.warn(error)); // The direct credits link stays available.
-    start(await loadText('data/words.txt'));
+    start(await loadText('data/words.txt?v=3'));
   } catch (error) {
     console.error(error);
     $('startup').textContent = 'The word finder could not start. Check the dictionary and reload the page.';

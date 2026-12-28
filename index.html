@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101016">
   <title>Word finder for type!beat</title>
-  <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/finder.css">
-  <link rel="stylesheet" href="css/dialogs.css">
-  <link rel="stylesheet" href="css/responsive.css">
-  <link rel="stylesheet" href="css/rhythm.css">
-  <script type="module" src="js/main.js"></script>
+  <link rel="stylesheet" href="css/base.css?v=3">
+  <link rel="stylesheet" href="css/finder.css?v=3">
+  <link rel="stylesheet" href="css/dialogs.css?v=3">
+  <link rel="stylesheet" href="css/responsive.css?v=3">
+  <link rel="stylesheet" href="css/rhythm.css?v=3">
+  <script type="module" src="js/main.js?v=3"></script>
 </head>
 <body>
   <!-- A single set of vector symbols keeps the interface working offline. -->
@@ -94,6 +94,21 @@
           <label class="rule" title="Use the same left or right hand at each position.">Match hand pattern<input class="switch" type="checkbox" role="switch" id="hands" checked></label>
           <label class="rule" title="Use the same QWERTY finger at each position, including its hand.">Match finger pattern<input class="switch" type="checkbox" role="switch" id="fingers"></label>
         </div>
+        <div class="difficulty" role="group" aria-label="Typing difficulty">
+          <div class="section-head">
+            <strong>Typing difficulty</strong>
+            <div class="limits">
+              <input type="number" id="minDifficulty" aria-label="Minimum typing difficulty" min="0" max="100" value="0">
+              <span>–</span>
+              <input type="number" id="maxDifficulty" aria-label="Maximum typing difficulty" min="0" max="100" value="100">
+            </div>
+          </div>
+          <div id="difficultyTrack">
+            <input type="range" id="easy" aria-label="Lower difficulty bound" min="0" max="100" value="0">
+            <input type="range" id="hard" aria-label="Upper difficulty bound" min="0" max="100" value="100">
+          </div>
+          <div class="split"><span>Easy</span><button id="anyDifficulty" class="plain">Any difficulty</button><span>Hard</span></div>
+        </div>
         <div class="strength">
           <div class="section-head">
             <label for="strength">Match strength</label>
@@ -115,34 +130,61 @@
     <section class="panel rhythm" id="rhythm" aria-labelledby="rhythmTitle" hidden>
       <div class="transport">
         <h2 id="rhythmTitle"><svg class="icon"><use href="#i-rhythm"/></svg>Rhythm</h2>
-        <span id="rhythmSummary"></span>
+        <div class="mode" role="group" aria-label="Rhythm notation">
+          <button id="nativeMode" aria-pressed="true">type!beat</button>
+          <button id="sheetMusic" aria-pressed="false">Sheet music</button>
+        </div>
         <label class="tempo"><input type="number" id="bpm" aria-label="Tempo in beats per minute" min="20" max="400" value="120"> BPM</label>
         <label class="rule boost">Metronome<input class="switch" id="metronome" type="checkbox" role="switch"></label>
         <button id="playRhythm" class="btn primary"><svg class="icon"><use href="#i-play"/></svg><span>Play loop</span></button>
-        <button id="rhythmSettings" class="plain icon-only" title="Rhythm settings and notation" aria-label="Rhythm settings">
-          <svg class="icon"><use href="#i-settings"/></svg>
-        </button>
       </div>
-      <div id="timeline">
-        <div id="track">
-          <div id="ruler" aria-hidden="true"></div>
-          <div id="notes" role="group" aria-label="Select a syllable to edit its duration"></div>
-          <div id="playhead" hidden></div>
+      <div id="composer">
+        <div class="rhythm-edit">
+          <div id="gridTools">
+            <label>Snap <select id="snap" aria-label="Beat subdivision">
+              <option value="4">1 beat</option><option value="2">½ beat</option><option value="1" selected>¼ beat</option>
+            </select></label>
+            <button id="divide" class="btn">Subdivide <kbd>D</kbd></button>
+            <button id="merge" class="plain">Unsubdivide</button>
+          </div>
+          <div id="staffTools" hidden>
+            <div id="durations" role="group" aria-label="Note value"></div>
+            <button class="btn" id="writeRest" aria-pressed="false">Rest</button>
+          </div>
+          <div class="history">
+            <button id="undo" class="plain" title="Undo (Ctrl+Z)">Undo</button>
+            <button id="redo" class="plain" title="Redo (Ctrl+Shift+Z)">Redo</button>
+            <button id="typeRhythm" class="plain">Type rhythm</button>
+          </div>
         </div>
-      </div>
-      <div class="rhythm-edit">
-        <span id="beatLabel"></span>
-        <div id="durations" role="group" aria-labelledby="beatLabel"></div>
-        <div class="note-count">
-          <button class="btn" id="removeNote" aria-label="Remove last syllable" title="Remove last syllable">−</button>
-          <button class="btn" id="addNote" aria-label="Add syllable" title="Add syllable">+</button>
+        <div id="timeline" tabindex="0" role="group" aria-label="Rhythm editor" aria-describedby="rhythmHint">
+          <div id="track">
+            <div id="ruler" aria-hidden="true"></div>
+            <div id="notes"></div>
+            <div id="dividers"></div>
+            <div id="caret" hidden></div>
+            <div id="playhead" hidden></div>
+          </div>
+          <button id="writeNext" aria-label="Write next note" hidden>+</button>
         </div>
-        <button id="typeRhythm" class="plain">Type rhythm</button>
-        <button id="quarters" class="plain" title="Set every syllable to one beat">All quarters</button>
+        <div class="rhythm-edit">
+          <span id="rhythmSummary"></span>
+          <div class="note-count">
+            <button class="btn" id="removeNote" title="Remove last note" aria-label="Remove last note">−</button>
+            <button class="btn" id="addNote" title="Append a note" aria-label="Append a note">+</button>
+          </div>
+          <button id="quarters" class="plain">All quarters</button>
+          <button id="clearRhythm" class="plain">Clear rhythm</button>
+        </div>
+        <p id="rhythmHint"></p>
       </div>
-      <p id="rhythmHint"></p>
+      <div id="timingWarning" hidden>
+        <span id="conflict"></span>
+        <button id="fitPattern" class="btn">Use pattern count</button>
+        <button id="removePattern" class="btn">Clear key pattern</button>
+      </div>
     </section>
-    <section class="filters" aria-label="Word filters">
+    <section class="filters" aria-label="Word filters" hidden>
       <div id="fitFilter" hidden>
         <label for="minFit">Minimum rhythm fit</label>
         <input id="minFit" type="range" min="0" max="100" value="0">
@@ -153,12 +195,6 @@
         <input type="number" id="minLength" aria-label="Minimum word length" min="1" max="64" value="1">
         <span>–</span>
         <input type="number" id="maxLength" aria-label="Maximum word length" min="1" max="64" value="64">
-      </div>
-      <div role="group" aria-label="Typing difficulty" title="Estimated QWERTY effort from 0 (easy) to 100 (hard)">
-        <span>Typing difficulty</span>
-        <input type="number" id="minDifficulty" aria-label="Minimum typing difficulty" min="0" max="100" value="0">
-        <span>–</span>
-        <input type="number" id="maxDifficulty" aria-label="Maximum typing difficulty" min="0" max="100" value="100">
       </div>
       <button class="plain" id="clearFilters">Clear filters</button>
     </section>
@@ -248,16 +284,6 @@
       <p id="storageNote">Saved in this browser on this device.</p>
     </div>
   </dialog>
-  <dialog id="settingsDialog" aria-labelledby="settingsTitle">
-    <div class="modal-head">
-      <h2 id="settingsTitle">Rhythm settings</h2>
-      <button class="plain icon-only dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
-    </div>
-    <div class="modal-body">
-      <label class="rule">Sheet music notation<input class="switch" type="checkbox" role="switch" id="sheetMusic"></label>
-      <p>Off shows the type!beat grid with dotted syllable breaks. On shows the same rhythm on a staff. One beat is a quarter note in either view.</p>
-    </div>
-  </dialog>
   <dialog id="beatsDialog" aria-labelledby="beatsTitle">
     <div class="modal-head">
       <h2 id="beatsTitle">Type rhythm</h2>
@@ -265,7 +291,7 @@
     </div>
     <form id="beatsForm" class="modal-body">
       <label for="beatText">Beats per syllable</label>
-      <p>Separate durations with spaces, as in <b>1 0.5 0.5 2</b>. Choose from 0.25, 0.5, 0.75, 1, 1.5, 2, 3 or 4 beats.</p>
+      <p>Separate durations with spaces, as in <b>1 0.5 0.5 2</b>. Use multiples of 0.25. Add a pause after a syllable with <b>r</b>, as in <b>1 r0.5 1</b>.</p>
       <input type="text" id="beatText" autocomplete="off" spellcheck="false" required>
       <p id="beatError" role="alert"></p>
       <button class="btn primary" type="submit">Apply rhythm</button>
@@ -282,8 +308,10 @@
       <p>When you enter an unmarked dictionary word, syllable mode uses its stored breaks. Other unmarked inputs count as one syllable. Use <b>Add break</b> or type <b>|</b> to specify your own.</p>
       <p>Built-in breaks are estimates. To correct one, add a marked word to <b>My dictionary</b>. Put the break before a vowel where possible, as in <b>to|morr|ow</b>. Keep a word like <b>day</b> together in <b>yest|er|day</b>.</p>
       <h3>Rhythm</h3>
-      <p>In <b>Syllables</b>, leave the pattern empty to search by rhythm alone. Select a block and set its length in beats, or choose <b>Type rhythm</b>. Use + and − to change the count. When you enter a pattern, its syllables set the count instead.</p>
-      <p>The timeline shows your word or the first match. Hover over a word or focus it to preview its syllables. <b>Play loop</b> clicks at the start of each syllable. <b>Metronome</b> adds a lower click every quarter note. Open rhythm settings to switch to sheet music.</p>
+      <p>Leave the key pattern blank in <b>Syllables</b> to search by rhythm alone. Each note matches one syllable. Pauses add silence without adding syllables. Choose a view beside <b>Rhythm</b> at any time.</p>
+      <p><b>type!beat</b> — Click the word to add a split. Drag dotted lines to retime them or double-click to remove one. Shift-drag a divider to insert a pause. Drag either edge of a pause or double-click it to remove it. Click the ruler to set the caret and press D to subdivide. With the timeline focused, use the wheel to zoom and Shift-scroll to pan.</p>
+      <p><b>Sheet music</b> — Choose a note value and click the staff’s + to append it, or click a note to replace it. Turn on Rest to add silence after a note. Double-click a rest to remove it in the grid.</p>
+      <p>The timeline previews your input or the first match. Hover over a result or focus it to see both scores and preview its syllables. <b>Play loop</b> clicks once per syllable. <b>Metronome</b> adds a lower click on each quarter note.</p>
       <p><b>Rhythm fit</b> compares the slowest and fastest syllables in letters per beat. Equal rates give 100%. Four quarters give <b>ru|ta|ba|ga</b> 100% and <b>hib|ern|at|ors</b> 80%. Changing BPM changes playback speed and leaves the proportions intact.</p>
       <p><b>Typing difficulty</b> estimates QWERTY effort from 0 to 100. Longer words, pinky keys, reaching across rows, same-hand runs and repeated fingers raise the score. Use the same minimum and maximum to select one difficulty or word length.</p>
       <h3>Matching rules</h3>
