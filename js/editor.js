@@ -22,6 +22,8 @@ export function setupRhythm(onChange) {
   const playhead = $('playhead');
   const beats = $('beatsDialog');
   let score = quarters(4);
+  // Keep the full rhythm even while a new key pattern is only partially typed.
+  let composed = score;
   let keyCount = 0;
   let selected = BEAT;
   let writingRest = false;
@@ -111,6 +113,7 @@ export function setupRhythm(onChange) {
   function apply(next) {
     player.stop();
     score = next;
+    composed = next;
     caret = Math.min(caret, total());
     draw();
     onChange();
@@ -268,6 +271,7 @@ export function setupRhythm(onChange) {
     $('sheetMusic').setAttribute('aria-pressed', sheet);
     $('nativeMode').setAttribute('aria-pressed', !sheet);
     $('gridTools').hidden = sheet;
+    $('clearRhythm').textContent = sheet ? 'Start with one note' : 'Clear splits';
     $('staffTools').hidden = !sheet;
     $('writeNext').hidden = !sheet;
     track.classList.toggle('sheet', sheet);
@@ -293,7 +297,7 @@ export function setupRhythm(onChange) {
       : 'Click to split · Drag a dotted line to retime · Double-click to remove · Shift-drag for a pause';
     const conflict = keyCount && keyCount !== count;
     $('timingWarning').hidden = !conflict;
-    $('conflict').textContent = conflict ? 'The key pattern has ' + keyCount + ' syllable(s). The rhythm has ' + count + '.' : '';
+    $('conflict').textContent = conflict ? 'Key pattern · ' + keyCount + '   /   Rhythm · ' + count : '';
     updateHistory();
   }
 
@@ -415,7 +419,7 @@ export function setupRhythm(onChange) {
   };
 
   function resize(count) {
-    const resized = score.slice(0, count);
+    const resized = composed.slice(0, count);
     while (resized.length < count) resized.push(note());
     return timeline(spans(resized)).total > MAX_TICKS ? quarters(count) : resized;
   }
@@ -433,9 +437,8 @@ export function setupRhythm(onChange) {
       if (entering || keyCount !== count) {
         player.stop();
         if (count && keyCount !== count && count !== score.length) {
-          past.push(score);
-          future.length = 0;
           score = resize(count);
+          caret = Math.min(caret, total());
         }
         keyCount = count;
         draw();

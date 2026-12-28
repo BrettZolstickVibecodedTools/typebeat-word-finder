@@ -21,6 +21,8 @@ try {
     const ctx = await browser.newContext({viewport:{width:1400,height:1200}});
     if (!offline) await ctx.grantPermissions(['clipboard-read','clipboard-write']);
     const page = await ctx.newPage();
+    // Simulate incompatible unversioned assets in a mapper's old browser cache.
+    if (!offline) await page.route(/\.(js|css)$/, route => route.abort());
     page.setDefaultTimeout(5500);
     page.on('pageerror', e => errors.push(e.message.slice(0,220)));
     page.on('response', r => { if(r.status()>=400 && !r.url().endsWith('favicon.ico')) errors.push(r.url().slice(0,130)); });
@@ -148,6 +150,9 @@ try {
     await click('#nativeMode');
     assert.equal(await read(),'1.5 0.5 1 1 1 0.5 r1.5');
     await type('1 0.5 0.5 2');
+    await $('#pattern').pressSequentially('f|j|f|j');
+    assert.equal(await read(),'1 0.5 0.5 2');
+    await click('#clear');
     await fill('#bpm','150');
     await click('#metronome');
     await click('#playRhythm');
@@ -161,6 +166,24 @@ try {
     assert.ok(!await $('#playhead').isVisible());
     console.log('Sheet notation, loop timing, metronome and nonzero audio signal OK. Peak',peak);
     await click('#quarters');
+    await click('#clearRhythm');
+    assert.equal(await read(),'4');
+    await click('#undo');
+    await $('#snap').selectOption('2');
+    await click('#divide');
+    assert.equal(await $('#dividers .divider').count(),4);
+    await click('#merge');
+    assert.equal(await $('#dividers .divider').count(),3);
+    await click('#quarters');
+    await fill('#pattern','easd|asdf');
+    await click('#addNote');
+    assert.ok(await $('#timingWarning').isVisible());
+    assert.equal(await matches(),0);
+    await click('#fitPattern');
+    assert.ok(!await $('#timingWarning').isVisible());
+    await click('#clear');
+    await type('1 1 1 1');
+    console.log('Pattern typing, reset, subdivision controls and count conflict recovery OK');
     await fill('#minLength',8);
     await fill('#maxLength',8);
     await fill('#fitValue',100);

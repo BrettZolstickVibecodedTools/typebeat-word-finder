@@ -1,6 +1,5 @@
 export const names = ['Sixteenth', 'Eighth', 'Dotted eighth', 'Quarter', 'Dotted quarter', 'Half', 'Dotted half', 'Whole'];
 
-
 // Draw the rhythm on one pitch. SVG avoids relying on a music font being installed.
 export function noteSymbol(ticks, rest = false) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
