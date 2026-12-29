@@ -1,0 +1,22 @@
+name: WPM slider and rhythm checks
+on:
+  push:
+    branches: [qa/wpm-slider-efd354b]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Test WPM and matching and build standalone HTML
+        run: |
+          node --test
+          node tools/build-offline.js
+      - name: Check WPM filters, playback and copying in Chrome
+        run: |
+          npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
+          node qa/verify.mjs

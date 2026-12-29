@@ -368,6 +368,7 @@
 
 .filters {
   margin-block: 18px;
+  padding-bottom: 10px;
   color: #cccddd;
   font-size: .93rem;
   gap: 12px 28px;
@@ -406,6 +407,40 @@
   width: 3.8ch;
   color: var(--mint);
   box-shadow: none;
+}
+
+#wpmFilter {
+  flex: 1 1 360px;
+  min-width: 0;
+}
+
+#wpmTrack {
+  flex: 1;
+  min-width: 112px;
+  margin-top: 0;
+}
+
+/* Anchor native thumbs to the same scale as the highlighted interval. */
+#wpmTrack input {
+  left: calc((100% - 20px) * var(--position));
+  width: 20px;
+}
+
+.wpm-scale {
+  position: absolute;
+  inset: 31px 10px auto;
+  display: flex;
+  justify-content: space-between;
+  font: .7rem var(--mono);
+  color: var(--muted);
+  pointer-events: none;
+  user-select: none;
+}
+
+.wpm-scale span {
+  width: 0;
+  display: flex;
+  justify-content: center;
 }
 
 .filters + .results {
@@ -590,6 +625,7 @@
   #staffTools { width: 100%; }
   #durations { flex: 1; grid-template-columns: repeat(8,minmax(25px,1fr)); }
   .filters { justify-content: space-between; }
+  #wpmFilter { flex-basis: 310px; }
 }
 
 @media (max-width: 480px) {
@@ -600,6 +636,10 @@
   .transport .rule { gap: 6px; }
   #playRhythm { min-width: 0; padding-inline: 10px; }
   .tempo { padding-inline: 6px; }
+  #wpmFilter { flex-basis: 100%; padding-bottom: 9px; }
+  .filters #clearFilters { margin-left: auto; }
+  .filters input[type=number] { width: 5.7ch; }
+  .wpm-scale { font-size: .64rem; }
   #durations { min-width: 100%; gap: 1px; }
   #durations button { height: 38px; }
   .rhythm-edit .plain { font-size: .82rem; }

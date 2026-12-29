@@ -12,8 +12,8 @@
   <link rel="stylesheet" href="css/finder.css?v=9">
   <link rel="stylesheet" href="css/dialogs.css?v=6">
   <link rel="stylesheet" href="css/responsive.css?v=6">
-  <link rel="stylesheet" href="css/rhythm.css?v=10">
-  <script type="module" src="js/main.js?v=10"></script>
+  <link rel="stylesheet" href="css/rhythm.css?v=11">
+  <script type="module" src="js/main.js?v=11"></script>
 </head>
 <body>
   <!-- A single set of vector symbols keeps the interface working offline. -->
@@ -210,9 +210,13 @@
       </div>
       <div id="wpmFilter" role="group" aria-label="Required typing speed" hidden>
         <span title="Average words per minute at the current BPM and rhythm">WPM</span>
-        <input type="number" id="minWpm" aria-label="Minimum WPM" min="0" placeholder="Min">
-        <span>–</span>
-        <input type="number" id="maxWpm" aria-label="Maximum WPM" min="0" placeholder="Max">
+        <input type="number" id="minWpm" aria-label="Minimum WPM" min="0" max="1536" placeholder="Min">
+        <div id="wpmTrack" class="range-track">
+          <input type="range" id="lowWpm" aria-label="Lower WPM bound" min="0" max="1536" value="0">
+          <input type="range" id="highWpm" aria-label="Upper WPM bound" min="0" max="1536" value="1536">
+          <div class="wpm-scale" aria-hidden="true"><span>0</span><span>100</span><span>200</span><span>300</span><span>1536</span></div>
+        </div>
+        <input type="number" id="maxWpm" aria-label="Maximum WPM" min="0" max="1536" placeholder="Max">
       </div>
       <button class="plain" id="clearFilters">Clear filters</button>
     </section>
@@ -342,7 +346,7 @@
       <p><b>Sheet music</b> — Choose a note value and click the staff’s + to append it, or click a note to replace it. Turn on Rest to add silence after a note. Double-click a rest to remove it in the grid.</p>
       <p>The timeline previews your input or the first match. Hover over a result or focus it to see scores and preview its syllables. <b>Play loop</b> clicks once per syllable. <b>Metronome</b> adds a lower click on each quarter note.</p>
       <p><b>Rhythm fit</b> compares the slowest and fastest syllables in letters per beat. Equal rates give 100%. Four quarters give <b>ru|ta|ba|ga</b> 100% and <b>cal|cu|la|tor</b> 80%. Changing BPM changes playback speed and leaves the proportions intact.</p>
-      <p><b>WPM</b> is the average typing speed for one word at the current BPM. Five letters count as one word. Four quarter notes at 120 BPM give you two seconds, so <b>ru|ta|ba|ga</b> takes 48 WPM. Leave either limit blank to keep that end open. Hover over a match or focus it to see its WPM.</p>
+      <p><b>WPM</b> is the average typing speed for one word at the current BPM. Five letters count as one word. Four quarter notes at 120 BPM give you two seconds, so <b>ru|ta|ba|ga</b> takes 48 WPM. Drag either handle or type a limit. Set both to the same number for an exact speed. Clear a field to leave that end open. Hover over a match or focus it to see its WPM.</p>
       <p>As in the type!beat editor, the timing window is at least half a second. Each pause inside the word adds up to one second. Silence after the last syllable is ignored.</p>
       <p><b>Commonness</b> uses English word frequencies from Robyn Speer’s wordfreq. The scale runs from 1% for the rarest recorded words to 100% for the most common word. A score of 0% means no frequency was available, including for new custom spellings. Raise the minimum for familiar words or lower the maximum for rarer ones.</p>
       <p><b>Typing difficulty</b> estimates QWERTY effort from 0 to 100. Longer words, pinky keys, reaching across rows, same-hand runs and repeated fingers raise the score. Use the same minimum and maximum to select one difficulty.</p>
