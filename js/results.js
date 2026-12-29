@@ -1,6 +1,6 @@
 import { bare, outputFor } from './matcher.js?v=6';
 import { rank, shuffle } from './dictionary.js?v=6';
-import { $, copyWords, format, makeButton, wordTile } from './ui.js?v=6';
+import { $, copyWords, format, makeButton, wordTile } from './ui.js?v=7';
 
 const FIRST_PAGE = 36;
 const NEXT_PAGE = 60;

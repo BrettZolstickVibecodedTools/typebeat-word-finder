@@ -519,6 +519,31 @@ main {
   pointer-events: none;
 }
 
+/* Keep each syllable together when a long match wraps. */
+.spelling .syllable:not(:only-child) {
+  display: inline-block;
+  position: relative;
+  vertical-align: top;
+  max-width: 100%;
+}
+
+/* Point at the gap between letters without adding space to the word. */
+.syllable + .syllable::before {
+  content: "";
+  position: absolute;
+  top: 1.15em;
+  left: -.014em; /* Half the letter spacing, back toward the preceding letter. */
+  transform: translateX(-50%);
+  width: .25em;
+  height: .36em;
+  background: var(--muted);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+.word:is(:hover, :focus-within) .syllable + .syllable::before {
+  background: var(--white);
+}
+
 .word.custom .spelling::after {
   content: "";
   display: inline-block;

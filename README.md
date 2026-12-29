@@ -18,4 +18,4 @@ Type a word like `academic` in **Syllables**. Select **3 splits** below the inpu
 
 Built-in syllables follow US pronunciation. Add your own version in **My dictionary** if the singer phrases it differently.
 
-Click a word to copy it. Syllable breaks are hidden in the results and included when you paste.
+Click a word to copy it. The small triangles under each word show where the `|` marks will go when you paste.
