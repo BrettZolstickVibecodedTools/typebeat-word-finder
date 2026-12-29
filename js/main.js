@@ -1,9 +1,9 @@
-import { createDictionary } from './dictionary.js?v=5';
-import { loadLists, saveLists } from './lists.js?v=4';
-import { setupControls } from './controls.js?v=5';
-import { setupResults } from './results.js?v=5';
-import { setupCollections } from './collections.js?v=5';
-import { $, format, notify, setupDialogs } from './ui.js?v=5';
+import { createDictionary } from './dictionary.js?v=6';
+import { loadLists, saveLists } from './lists.js?v=6';
+import { setupControls } from './controls.js?v=6';
+import { setupResults } from './results.js?v=6';
+import { setupCollections } from './collections.js?v=6';
+import { $, format, notify, setupDialogs } from './ui.js?v=6';
 
 // Connect the views here so none of them needs to import another view.
 export function start(words, estimates) {
@@ -13,6 +13,8 @@ export function start(words, estimates) {
   const collections = setupCollections(lists, { reindex, toggleStar });
   const results = setupResults(lists, {
     example: controls.example,
+    readings: dictionary.readings,
+    useSplit: controls.useSplit,
     clearFilters: controls.clearFilters,
     preview: controls.preview,
     addWords: () => collections.open('custom'),
@@ -98,11 +100,11 @@ async function boot() {
       return;
     }
     $('startup').textContent = 'Loading the dictionary…';
-    loadText('CREDITS.txt?v=4').then(text => { $('credits').textContent = text; })
+    loadText('CREDITS.txt?v=6').then(text => { $('credits').textContent = text; })
       .catch(error => console.warn(error)); // The direct credits link stays available.
     const [words, estimates] = await Promise.all([
-      loadText('data/words.txt?v=4'),
-      loadText('data/estimates.txt?v=4'),
+      loadText('data/words.txt?v=6'),
+      loadText('data/estimates.txt?v=6'),
     ]);
     start(words, estimates);
   } catch (error) {

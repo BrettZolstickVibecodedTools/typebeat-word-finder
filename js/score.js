@@ -1,5 +1,5 @@
-import { BEAT, DURATIONS, timeline } from './rhythm.js?v=4';
-import { MAX_LETTERS } from './matcher.js?v=4';
+import { BEAT, DURATIONS, timeline } from './rhythm.js?v=6';
+import { MAX_LETTERS } from './matcher.js?v=6';
 
 // One event per syllable. A pause advances playback without adding a letter target.
 export const note = (duration = BEAT, rest = 0) => ({ duration, rest });

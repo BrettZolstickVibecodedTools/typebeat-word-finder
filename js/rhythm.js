@@ -5,14 +5,18 @@ export const DURATIONS = [1, 2, 3, 4, 6, 8, 12, 16];
 // Compare the slowest and fastest required typing rates, in letters per tick.
 // 2 and 3 letters per beat give 2 × 2 / (2 + 3) = 80%. Tempo cancels out.
 export function rhythmFit(marked, ticks) {
-  const groups = marked.split('|');
-  if (!ticks.length || groups.length !== ticks.length) return 0;
+  // Count letters in place. A single search can score over 100,000 readings.
+  if (!ticks.length) return 0;
   let slow = Infinity;
   let fast = 0;
+  let start = 0;
   for (let i = 0; i < ticks.length; i++) {
-    const rate = groups[i].length / ticks[i];
+    const end = marked.indexOf('|', start);
+    if ((end < 0) !== (i === ticks.length - 1)) return 0;
+    const rate = ((end < 0 ? marked.length : end) - start) / ticks[i];
     slow = Math.min(slow, rate);
     fast = Math.max(fast, rate);
+    start = end + 1;
   }
   // Reserve 100 for exactly proportional durations, even with long custom words.
   return slow === fast ? 100 : Math.min(99, Math.round(200 * slow / (slow + fast)));

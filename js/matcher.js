@@ -31,7 +31,11 @@ export function repeatsFinger(word) {
 }
 
 export function initials(marked) {
-  return marked.split('|').map(part => part.slice(0, 1)).join('');
+  let keys = '';
+  for (let i = 0; i < marked.length; i++) {
+    if (marked[i] !== '|' && (i === 0 || marked[i - 1] === '|')) keys += marked[i];
+  }
+  return keys;
 }
 
 // A repeatable estimate of QWERTY effort, independent of tempo and syllable marks.

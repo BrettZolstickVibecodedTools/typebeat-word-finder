@@ -1,6 +1,6 @@
-import { outputFor } from './matcher.js?v=4';
-import { rank, shuffle } from './dictionary.js?v=5';
-import { $, copyWords, format, wordTile } from './ui.js?v=5';
+import { bare, outputFor } from './matcher.js?v=6';
+import { rank, shuffle } from './dictionary.js?v=6';
+import { $, copyWords, format, makeButton, wordTile } from './ui.js?v=6';
 
 const FIRST_PAGE = 36;
 const NEXT_PAGE = 60;
@@ -10,8 +10,42 @@ export function setupResults(lists, actions) {
   let state;
   let shown;
 
-  function copyText(item) {
-    return outputFor(item.entry, state.keys ? state.input : '', state.syllableMode);
+  function copyText(entry) {
+    // Preserve extra timing bars only when the chosen reading fits the input.
+    const template = !state.syllableMode || state.keys.length === entry.initials.length
+      ? state.input : '';
+    return outputFor(entry, template, state.syllableMode);
+  }
+
+  function showSplits(choices, selected) {
+    const dialog = $('splits');
+    $('splitTitle').textContent = choices[0].word;
+    const rows = choices.map(entry => {
+      const row = document.createElement('div');
+      row.className = 'split-row';
+      const groups = entry.marked.split('|');
+      const copy = makeButton('copy-split', 'Copy ' + groups.join(' · '));
+      if (entry.marked === selected) copy.className += ' selected-split';
+      for (const group of groups) {
+        const part = document.createElement('span');
+        part.textContent = group;
+        copy.append(part);
+      }
+      copy.onclick = () => {
+        dialog.close();
+        copyWords([copyText(entry)]);
+      };
+      const use = makeButton('plain use-split', 'Use ' + groups.join(' · ') + ' as the pattern');
+      use.textContent = 'Use pattern';
+      use.onclick = () => {
+        dialog.close();
+        actions.useSplit(entry.marked);
+      };
+      row.append(copy, use);
+      return row;
+    });
+    $('splitRows').replaceChildren(...rows);
+    dialog.showModal();
   }
 
   function restorePreview() {
@@ -24,7 +58,7 @@ export function setupResults(lists, actions) {
       const word = item.entry.word;
       const tile = wordTile({
         word,
-        clipboardText: copyText(item),
+        clipboardText: copyText(item.entry),
         saved: lists.favorites.has(word),
         added: lists.custom.has(word),
         misses: item.misses,
@@ -33,6 +67,13 @@ export function setupResults(lists, actions) {
         estimated: state.syllableMode && item.entry.estimated,
         onStar: actions.toggleStar,
       });
+      if (item.choices) {
+        const button = makeButton('split-count', `View ${item.choices.length} matching splits of ${word}`);
+        button.textContent = String(item.choices.length);
+        button.setAttribute('aria-haspopup', 'dialog');
+        button.onclick = () => showSplits(item.choices, item.entry.marked);
+        tile.append(button);
+      }
       if (state.syllableMode) {
         const preview = () => actions.preview(item.entry.marked);
         tile.addEventListener('mouseenter', preview);
@@ -107,6 +148,13 @@ export function setupResults(lists, actions) {
       : Math.min(720, keys.length * 13 + 83);
     $('grid').style.setProperty('--tile-width', `max(var(--base-width, 164px), ${width}px)`);
 
+    const inputChoices = syllableMode ? actions.readings(bare(input)) : [];
+    const inspect = $('inputSplits');
+    inspect.hidden = inputChoices.length < 2;
+    inspect.textContent = inputChoices.length + ' splits';
+    inspect.onclick = inspect.hidden ? null : () =>
+      showSplits(inputChoices, input.includes('|') ? input : inputChoices[0].marked);
+
     const hint = $('modeHint');
     hint.hidden = !syllableMode && !input.includes('|');
     if (syllableMode) {
@@ -124,7 +172,17 @@ export function setupResults(lists, actions) {
     shuffle(state.matches);
     render();
   };
-  $('copyAll').onclick = () => copyWords(state.matches.map(copyText));
+  $('copyAll').onclick = () => {
+    const output = [];
+    for (const item of state.matches) {
+      if (item.choices) {
+        for (const choice of item.choices) output.push(copyText(choice));
+      } else {
+        output.push(copyText(item.entry));
+      }
+    }
+    return copyWords(output);
+  };
   $('more').onclick = () => {
     const start = shown;
     shown += NEXT_PAGE;

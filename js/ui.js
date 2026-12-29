@@ -1,4 +1,4 @@
-import { bare, side, typingDifficulty } from './matcher.js?v=4';
+import { bare, side, typingDifficulty } from './matcher.js?v=6';
 
 export const $ = id => document.getElementById(id);
 export const format = number => number.toLocaleString('en-US');

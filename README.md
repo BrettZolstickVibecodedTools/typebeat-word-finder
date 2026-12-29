@@ -14,6 +14,8 @@ Find words that match a QWERTY hand or finger pattern.
 
 Raise **Minimum rhythm fit** for a steadier typing pace. Drag either end of **Typing difficulty** to narrow the results. Hover over a word or focus it to see its scores and whether its syllables are estimated.
 
+Type a word like `academic` in **Syllables**. Select **3 splits** below the input to compare readings. Click a split to copy it or choose **Use pattern** to search with it. The number beside a result shows its matching splits. **Copy all** includes each matching split.
+
 Built-in syllables follow US pronunciation. Add your own version in **My dictionary** if the singer phrases it differently.
 
 Click a word to copy it. Syllable breaks are hidden in the results and included when you paste.

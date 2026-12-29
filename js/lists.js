@@ -1,4 +1,4 @@
-import { bare, validEntry } from './matcher.js?v=4';
+import { bare, validEntry } from './matcher.js?v=6';
 
 // Keep the same keys as the standalone app so existing lists work on the same origin.
 const storageKey = 'typebeat.word-lists.v2';

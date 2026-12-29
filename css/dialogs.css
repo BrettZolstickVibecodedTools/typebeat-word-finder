@@ -216,3 +216,68 @@ pre {
   margin-top: 6px;
   overflow-wrap: anywhere;
 }
+
+/* The input shows all readings. A result shows only those passing the filters. */
+#inputSplits,.use-split {
+  color: var(--purple);
+  font-size: .86rem;
+  white-space: nowrap;
+}
+
+#inputSplits {
+  padding: 2px 4px;
+}
+
+.word .split-count {
+  flex: none;
+  order: 1;
+  align-self: center;
+  height: 30px;
+  min-width: 30px;
+  border: 1px solid #494159;
+  border-radius: 8px;
+  background: #292437;
+  color: #d3befb;
+  font: .84rem var(--mono);
+}
+
+.word .icon-only {
+  order: 2;
+}
+
+#splitTitle {
+  overflow-wrap: anywhere;
+}
+
+.split-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.copy-split {
+  white-space: normal;
+  flex: 1;
+  min-width: 0;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--white);
+  background: var(--bg);
+  font: 1rem var(--mono);
+}
+
+.copy-split span {
+  padding: 3px 6px;
+  background: #292838;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+
+.copy-split.selected-split, .copy-split:hover, .word .split-count:hover {
+  border-color: var(--purple);
+}
