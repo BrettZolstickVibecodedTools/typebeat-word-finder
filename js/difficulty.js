@@ -1,4 +1,4 @@
-import { $ } from './ui.js?v=3';
+import { $ } from './ui.js?v=4';
 
 // Keep a single pair of inclusive bounds for the slider, number fields and search.
 export function setupDifficulty(onChange) {

@@ -1,14 +1,14 @@
-import { createDictionary } from './dictionary.js?v=3';
-import { loadLists, saveLists } from './lists.js?v=3';
-import { setupControls } from './controls.js?v=3';
-import { setupResults } from './results.js?v=3';
-import { setupCollections } from './collections.js?v=3';
-import { $, format, notify, setupDialogs } from './ui.js?v=3';
+import { createDictionary } from './dictionary.js?v=4';
+import { loadLists, saveLists } from './lists.js?v=4';
+import { setupControls } from './controls.js?v=4';
+import { setupResults } from './results.js?v=4';
+import { setupCollections } from './collections.js?v=4';
+import { $, format, notify, setupDialogs } from './ui.js?v=4';
 
 // Connect the views here so none of them needs to import another view.
-export function start(words) {
+export function start(words, estimates) {
   const lists = loadLists();
-  const dictionary = createDictionary(words, lists);
+  const dictionary = createDictionary(words, lists, estimates);
   const controls = setupControls(search, dictionary.patternKeys);
   const collections = setupCollections(lists, { reindex, toggleStar });
   const results = setupResults(lists, {
@@ -94,13 +94,17 @@ async function boot() {
     // The optional single-file export embeds its dictionary and credits.
     const embedded = $('embeddedWords');
     if (embedded) {
-      start(embedded.textContent);
+      start(embedded.textContent, $('embeddedEstimates').textContent);
       return;
     }
     $('startup').textContent = 'Loading the dictionary…';
-    loadText('CREDITS.txt').then(text => { $('credits').textContent = text; })
+    loadText('CREDITS.txt?v=4').then(text => { $('credits').textContent = text; })
       .catch(error => console.warn(error)); // The direct credits link stays available.
-    start(await loadText('data/words.txt?v=3'));
+    const [words, estimates] = await Promise.all([
+      loadText('data/words.txt?v=4'),
+      loadText('data/estimates.txt?v=4'),
+    ]);
+    start(words, estimates);
   } catch (error) {
     console.error(error);
     $('startup').textContent = 'The word finder could not start. Check the dictionary and reload the page.';

@@ -1,6 +1,6 @@
-import { outputFor } from './matcher.js?v=3';
-import { rank, shuffle } from './dictionary.js?v=3';
-import { $, copyWords, format, wordTile } from './ui.js?v=3';
+import { outputFor } from './matcher.js?v=4';
+import { rank, shuffle } from './dictionary.js?v=4';
+import { $, copyWords, format, wordTile } from './ui.js?v=4';
 
 const FIRST_PAGE = 36;
 const NEXT_PAGE = 60;
@@ -30,6 +30,7 @@ export function setupResults(lists, actions) {
         misses: item.misses,
         difficulty: item.entry.difficulty,
         fit: item.fit,
+        estimated: state.syllableMode && item.entry.estimated,
         onStar: actions.toggleStar,
       });
       if (state.syllableMode) {
@@ -58,7 +59,7 @@ export function setupResults(lists, actions) {
       note.textContent = syllableMode
         ? 'Type one or more keys per syllable, separated by |.'
         : 'Type letters or click the keys above to find words.';
-      retry.textContent = syllableMode ? 'Try f|j|j' : 'Try fjfj';
+      retry.textContent = syllableMode ? 'Try f|j|f' : 'Try fjfj';
       retry.onclick = actions.example;
     } else if (missing) {
       note.textContent = 'No entries have this many ' + (syllableMode ? 'syllables.' : 'letters.');
@@ -109,10 +110,11 @@ export function setupResults(lists, actions) {
     const hint = $('modeHint');
     hint.hidden = !syllableMode && !input.includes('|');
     if (syllableMode) {
-      hint.textContent = !keys ? 'Rhythm only. Add a key pattern like f|j|j to match hands or fingers.'
+      hint.textContent = !keys ? 'Rhythm only. Add a key pattern like f|j|f to match hands or fingers.'
         : (rules.hands || rules.fingers) && strength !== 0
           ? 'Only the first key of each syllable sets the pattern. Use | between syllables.'
           : 'Matching by syllable count. Copied words use their own breaks.';
+      if (state.estimatedInput) hint.textContent = 'This input uses estimated breaks. ' + hint.textContent;
     } else {
       hint.textContent = 'Copied words keep your | marks in the same positions.';
     }

@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101016">
   <title>Word finder for type!beat</title>
-  <link rel="stylesheet" href="css/base.css?v=3">
-  <link rel="stylesheet" href="css/finder.css?v=3">
-  <link rel="stylesheet" href="css/dialogs.css?v=3">
-  <link rel="stylesheet" href="css/responsive.css?v=3">
-  <link rel="stylesheet" href="css/rhythm.css?v=3">
-  <script type="module" src="js/main.js?v=3"></script>
+  <link rel="stylesheet" href="css/base.css?v=4">
+  <link rel="stylesheet" href="css/finder.css?v=4">
+  <link rel="stylesheet" href="css/dialogs.css?v=4">
+  <link rel="stylesheet" href="css/responsive.css?v=4">
+  <link rel="stylesheet" href="css/rhythm.css?v=4">
+  <script type="module" src="js/main.js?v=4"></script>
 </head>
 <body>
   <!-- A single set of vector symbols keeps the interface working offline. -->
@@ -304,15 +304,15 @@
       <p>Type the keys you want to play, or click the keyboard. Enter <strong>fjfj</strong> for left, right, left, right. Use actual keys, since L and R are keys too.</p>
       <h3>Letters or syllables</h3>
       <p><b>Letters</b> keeps the same number of letters. Enter <b>fj|fj</b> and a result like <b>risk</b> copies as <b>ri|sk</b>. The bars are hidden on the word tiles.</p>
-      <p><b>Syllables</b> counts groups separated by <b>|</b> and compares only their first keys. For example, <b>f|j|j</b> can match <b>to|morr|ow</b> by hand. Turn off both pattern switches to match only the syllable count. Copying uses the result’s own breaks.</p>
+      <p><b>Syllables</b> counts groups separated by <b>|</b> and compares only their first keys. For example, <b>f|j|f</b> can match <b>to|mor|row</b> by hand. Turn off both pattern switches to match only the syllable count. Copying uses the result’s own breaks.</p>
       <p>When you enter an unmarked dictionary word, syllable mode uses its stored breaks. Other unmarked inputs count as one syllable. Use <b>Add break</b> or type <b>|</b> to specify your own.</p>
-      <p>Built-in breaks are estimates. To correct one, add a marked word to <b>My dictionary</b>. Put the break before a vowel where possible, as in <b>to|morr|ow</b>. Keep a word like <b>day</b> together in <b>yest|er|day</b>.</p>
+      <p>Built-in breaks follow a common US pronunciation, as in <b>yes|ter|day</b>. <b>Estimate</b> marks a less certain pronunciation or split. If the singer phrases a word differently, add your own breaks in <b>My dictionary</b>.</p>
       <h3>Rhythm</h3>
       <p>Leave the key pattern blank in <b>Syllables</b> to search by rhythm alone. Each note matches one syllable. Pauses add silence without adding syllables. Choose a view beside <b>Rhythm</b> at any time.</p>
       <p><b>type!beat</b> — Click the word to add a split. Drag dotted lines to retime them or double-click to remove one. Shift-drag a divider to insert a pause. Drag either edge of a pause or double-click it to remove it. Click the ruler to set the caret and press D to subdivide. With the timeline focused, use the wheel to zoom and Shift-scroll to pan.</p>
       <p><b>Sheet music</b> — Choose a note value and click the staff’s + to append it, or click a note to replace it. Turn on Rest to add silence after a note. Double-click a rest to remove it in the grid.</p>
       <p>The timeline previews your input or the first match. Hover over a result or focus it to see both scores and preview its syllables. <b>Play loop</b> clicks once per syllable. <b>Metronome</b> adds a lower click on each quarter note.</p>
-      <p><b>Rhythm fit</b> compares the slowest and fastest syllables in letters per beat. Equal rates give 100%. Four quarters give <b>ru|ta|ba|ga</b> 100% and <b>hib|ern|at|ors</b> 80%. Changing BPM changes playback speed and leaves the proportions intact.</p>
+      <p><b>Rhythm fit</b> compares the slowest and fastest syllables in letters per beat. Equal rates give 100%. Four quarters give <b>ru|ta|ba|ga</b> 100% and <b>cal|cu|la|tor</b> 80%. Changing BPM changes playback speed and leaves the proportions intact.</p>
       <p><b>Typing difficulty</b> estimates QWERTY effort from 0 to 100. Longer words, pinky keys, reaching across rows, same-hand runs and repeated fingers raise the score. Use the same minimum and maximum to select one difficulty or word length.</p>
       <h3>Matching rules</h3>
       <p><b>Hands</b> match each letter to its side of the keyboard. Purple is left and mint is right.</p>
@@ -332,7 +332,7 @@
       <p>Click a word to copy it or its star to pin it above other matches. <b>Favor custom words</b> puts your own entries next. Closer matches come first within each group. <b>Shuffle</b> mixes the words within each group. <b>Copy all</b> includes matches below “Show more”.</p>
       <p>Favorites and custom words stay in this browser when storage is available. Use <b>Export backup</b> in either list to save both as a JSON file. <b>Import backup</b> merges both lists. Use the .txt buttons to share just one list. Your lists stay in this browser unless you export them.</p>
       <details id="notices"><summary>Dictionary and font credits</summary>
-        <p>The English list is a modified version of SCOWL from the US English Hunspell dictionary, with expanded word forms, names and selected mapping terms. Some entries are abbreviations. Syllable counts were estimated using CMU Flite and spelling rules, with manual corrections. The fonts are Space Grotesk, DM Sans and DM Mono.</p>
+        <p>The English list is a modified version of SCOWL from the US English Hunspell dictionary, with expanded word forms, names and selected mapping terms. Some entries are abbreviations. Pronunciations come from CMUdict, ISLE and Misaki, with reviewed readings and estimates for other entries. Breaks are mapped to spelling with help from Moby Hyphenator. Estimates include words inferred with CMU Flite. The fonts are Space Grotesk, DM Sans and DM Mono.</p>
         <pre id="credits"><a href="CREDITS.txt">Read the full credits</a></pre>
       </details>
     </div>

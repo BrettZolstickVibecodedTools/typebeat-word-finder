@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import { createDictionary, rank, shuffle } from '../js/dictionary.js';
 import { bare, validEntry } from '../js/matcher.js';
 
-const sample = 'risk\nwish\ncorn\nex|am|ple\nto|morr|ow\nyest|er|day\n';
+const sample = 'risk\nwish\ncorn\nex|am|ple\nto|mor|row\nyes|ter|day\n';
 const newLists = () => ({ custom: new Map(), favorites: new Map(), prefer: false });
 const rules = { hands: true, fingers: false, repeats: false };
-const query = { input: 'f|j|j', syllableMode: true, strength: 100, rules };
+const query = { input: 'f|j|f', syllableMode: true, strength: 100, rules };
 
 test('the public dictionary contains one valid entry per spelling', () => {
   const text = readFileSync(new URL('../data/words.txt', import.meta.url), 'utf8');
@@ -25,10 +25,10 @@ test('syllable mode matches initials or just counts, including known unmarked in
   const dictionary = createDictionary(sample, newLists());
   const exact = dictionary.search(query);
   assert.deepEqual(exact.matches.map(item => item.entry.word), ['tomorrow']);
-  assert.equal(dictionary.search({ ...query, input: 'yesterday' }).keys, 'yed');
+  assert.equal(dictionary.search({ ...query, input: 'yesterday' }).keys, 'ytd');
   const countOnly = dictionary.search({ ...query, rules: { ...rules, hands: false } });
   assert.equal(countOnly.matches.length, 3);
-  const fingers = dictionary.search({ ...query, input: 'f|j|o', rules: { ...rules, fingers: true } });
+  const fingers = dictionary.search({ ...query, input: 't|m|r', rules: { ...rules, fingers: true } });
   assert.equal(fingers.matches[0].entry.word, 'tomorrow');
 });
 
