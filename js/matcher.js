@@ -25,7 +25,7 @@ export function validEntry(text, favorite = false) {
 
 export function repeatsFinger(word) {
   for (let i = 1; i < word.length; i++) {
-    if (finger[word[i - 1]] === finger[word[i]]) return true;
+    if (fingers[word.charCodeAt(i - 1)] === fingers[word.charCodeAt(i)]) return true;
   }
   return false;
 }
@@ -38,27 +38,48 @@ export function initials(marked) {
   return keys;
 }
 
-// A repeatable estimate of QWERTY effort, independent of tempo and syllable marks.
-export function typingDifficulty(word) {
-  let effort = 0;
-  let previousRow;
-  for (let i = 0; i < word.length; i++) {
-    const key = word[i];
-    const row = 'qwertyuiop'.includes(key) ? 0 : 'asdfghjkl'.includes(key) ? 1 : 2;
-    const column = finger[key];
-    if (row !== 1) effort++;
-    if (column === 0 || column === 7) effort += 2; // Pinky reach.
-    if (i) {
-      const previous = word[i - 1];
-      effort += 3; // Each additional keystroke takes time.
-      if (hand(previous) === hand(key)) {
-        effort += 2 + Math.abs(previousRow - row);
-        if (finger[previous] === column) effort += previous === key ? 4 : 8;
-      }
-    }
-    previousRow = row;
+// A keystroke's cost only depends on it and the preceding key. Compute
+// these small QWERTY tables once instead of looking up rows on every word.
+const fingers = new Uint8Array(128);
+const effort = new Uint8Array(128 * 128);
+const alphabet = 'qwertyuiopasdfghjklzxcvbnm';
+const row = key => key < 10 ? 0 : key < 19 ? 1 : 2;
+for (let i = 0; i < alphabet.length; i++) {
+  const key = alphabet[i];
+  const code = alphabet.charCodeAt(i);
+  const column = finger[key];
+  fingers[code] = column;
+  const reach = Number(row(i) !== 1) + (column === 0 || column === 7 ? 2 : 0);
+  effort[code] = reach; // No preceding key.
+  for (let j = 0; j < alphabet.length; j++) {
+    const previous = alphabet[j];
+    let cost = 3 + reach;
+    if (hand(previous) === hand(key)) cost += 2 + Math.abs(row(j) - row(i));
+    if (finger[previous] === column) cost += previous === key ? 4 : 8;
+    effort[alphabet.charCodeAt(j) * 128 + code] = cost;
   }
-  return Math.min(100, effort);
+}
+
+// Pack length, repeat flag and score into a single number. Ignore bars
+// without interrupting transitions between adjacent syllables.
+export function typingProfile(marked, start = 0, end = marked.length) {
+  let total = 0;
+  let previous = 0;
+  let length = 0;
+  let repeats = 0;
+  for (let i = start; i < end; i++) {
+    const code = marked.charCodeAt(i);
+    if (code === 124) continue; // |
+    total += effort[previous * 128 + code];
+    if (previous && fingers[previous] === fingers[code]) repeats = 128;
+    previous = code;
+    length++;
+  }
+  return (length << 8) | repeats | Math.min(100, total);
+}
+
+export function typingDifficulty(word) {
+  return typingProfile(word) & 127;
 }
 
 export function makeEntry(marked) {
@@ -85,19 +106,25 @@ export function compileRules(pattern, rules, strength) {
   const inverse = strength < 0;
   const limit = allowedMisses(checks, strength);
 
-  return (keys, repeated = repeatsFinger(keys)) => {
-    if (keys.length !== target.length) return -1;
+  return (keys, repeated = repeatsFinger(keys), syllableMode, start = 0) => {
+    // Indexed searches already have the right count. Compare the marked
+    // string directly so changing a pattern creates no per-word substrings.
+    if (syllableMode === undefined && keys.length !== target.length) return -1;
     if (rules.repeats && repeated) return -1; // The slider never relaxes or inverts this rule.
     if (strength === 0 || !checks) return 0;
 
     let misses = 0;
-    for (let i = 0; i < keys.length; i++) {
-      const current = finger[keys[i]];
+    let next = start;
+    for (let i = 0; i < target.length; i++) {
+      const current = fingers[keys.charCodeAt(next)];
       const sameHand = (current < 4) === (target[i] < 4);
       const sameFinger = current === target[i];
       if (rules.hands && sameHand === inverse) misses++;
       if (rules.fingers && sameFinger === inverse) misses++;
       if (misses > limit) return -1;
+      if (i + 1 === target.length) break;
+      if (syllableMode) next = keys.indexOf('|', next) + 1;
+      else if (keys[++next] === '|') next++;
     }
     return misses;
   };

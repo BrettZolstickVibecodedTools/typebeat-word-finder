@@ -45,6 +45,11 @@ async function measure(name,run) {
   await page.waitForFunction(()=>window.measured);
   const stats=await page.evaluate(()=>window.measured);
   assert.equal(stats.count,'89,740');
+  if(name==='new'){
+    assert.equal(await page.getAttribute('#syllablesMode','aria-pressed'),'true');
+    assert.equal(await page.inputValue('#pattern'),'');
+    assert.ok(await page.locator('#rhythm').isVisible());
+  }
   await cdp.send('HeapProfiler.collectGarbage');
   stats.MB=+( (await cdp.send('Runtime.getHeapUsage')).usedSize/1e6 ).toFixed(2);
   stats.data=await page.evaluate(()=>performance.getEntriesByType('resource').filter(e=>e.name.includes('/data/')).reduce((t,e)=>t+e.encodedBodySize,0));
@@ -87,6 +92,20 @@ async function measure(name,run) {
   await page.reload();
   await page.waitForFunction(()=>window.measured);
   stats.reload=await page.evaluate(()=>window.measured.ready);
+  if(name==='new'){
+    stats.commonness=await page.evaluate(async()=>{
+      const times=[];
+      for(let i=0;i<13;i++){
+        await new Promise(r=>requestAnimationFrame(r));
+        const start=performance.now();
+        const target=document.getElementById('rare');
+        target.value=i*3;target.dispatchEvent(new Event('input',{bubbles:true}));
+        void document.getElementById('grid').offsetHeight;
+        if(i>=2)times.push(performance.now()-start);
+      }
+      return +times.sort((a,b)=>a-b)[5].toFixed(2);
+    });
+  }
   console.log('TIMES',name,run,JSON.stringify(stats));
   (all[name]??=[]).push(stats);
   await ctx.close();

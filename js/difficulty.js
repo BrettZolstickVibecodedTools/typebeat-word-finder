@@ -1,16 +1,26 @@
-import { $ } from './ui.js?v=7';
+import { $ } from './ui.js?v=9';
 
 // Keep a single pair of inclusive bounds for the slider, number fields and search.
-export function setupDifficulty(onChange) {
-  const track = $('difficultyTrack');
-  const sliders = [$('easy'), $('hard')];
-  const numbers = [$('minDifficulty'), $('maxDifficulty')];
+export function setupRanges(onChange) {
+  const difficulty = rangePair('difficultyTrack', 'easy', 'hard', 'Difficulty', onChange);
+  const commonness = rangePair('commonnessTrack', 'rare', 'common', 'Commonness', onChange);
+  return {
+    reset() { difficulty.reset(); commonness.reset(); },
+    read() { return { ...difficulty.read(), ...commonness.read() }; },
+  };
+}
+
+function rangePair(trackId, lowId, highId, name, onChange) {
+  const track = $(trackId);
+  const sliders = [$(lowId), $(highId)];
+  const numbers = [$('min' + name), $('max' + name)];
   const bounds = [0, 100];
   let dragging = null;
 
   function paint(editing) {
     for (let i = 0; i < 2; i++) {
       sliders[i].value = bounds[i];
+      if (name === 'Commonness') sliders[i].setAttribute('aria-valuetext', bounds[i] + '%');
       if (numbers[i] !== editing) numbers[i].value = bounds[i];
     }
     track.style.setProperty('--low', bounds[0] + '%');
@@ -63,7 +73,7 @@ export function setupDifficulty(onChange) {
     if (track.hasPointerCapture(event.pointerId)) drag(event);
   };
   track.onlostpointercapture = () => { dragging = null; };
-  $('anyDifficulty').onclick = () => { reset(); onChange(); };
+  $('any' + name).onclick = () => { reset(); onChange(); };
   reset();
-  return { reset, read: () => ({ minDifficulty: bounds[0], maxDifficulty: bounds[1] }) };
+  return { reset, read: () => ({ ['min' + name]: bounds[0], ['max' + name]: bounds[1] }) };
 }

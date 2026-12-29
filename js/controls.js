@@ -1,10 +1,10 @@
-import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=6';
-import { $, makeButton, notify } from './ui.js?v=7';
-import { setupDifficulty } from './difficulty.js?v=7';
-import { setupRhythm } from './editor.js?v=7';
+import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=9';
+import { $, makeButton, notify } from './ui.js?v=9';
+import { setupRanges } from './difficulty.js?v=9';
+import { setupRhythm } from './editor.js?v=9';
 
 function setupFilters(onChange) {
-  const difficulty = setupDifficulty(onChange);
+  const ranges = setupRanges(onChange);
   const fit = $('minFit');
   const percent = $('fitValue');
   const fields = document.querySelectorAll('.filters input[type=number]');
@@ -14,7 +14,7 @@ function setupFilters(onChange) {
   }
   function clear() {
     for (const field of fields) field.value = field.defaultValue;
-    difficulty.reset();
+    ranges.reset();
     fit.value = 0;
     onChange();
   }
@@ -33,12 +33,12 @@ function setupFilters(onChange) {
     field.onkeydown = event => { if (event.key === 'Enter') field.blur(); };
   }
   return {
-    clear, resetDifficulty: difficulty.reset,
+    clear, resetRanges: ranges.reset,
     read(syllables) {
       $('fitFilter').parentElement.hidden = !syllables;
       $('fitFilter').hidden = $('lengthFilter').hidden = !syllables;
       return {
-        ...difficulty.read(),
+        ...ranges.read(),
         minLength: value($('minLength')), maxLength: value($('maxLength')),
         minFit: Number(fit.value),
       };
@@ -52,7 +52,7 @@ export function setupControls(onChange, patternKeys) {
   const range = $('strength');
   const amount = $('amount');
   const keys = new Map();
-  let syllableMode = $('syllablesMode').getAttribute('aria-pressed') === 'true';
+  let syllableMode;
   let usingExample = true;
   const editor = setupRhythm(onChange);
   const filters = setupFilters(onChange);
@@ -152,13 +152,17 @@ export function setupControls(onChange, patternKeys) {
     for (const [key, button] of keys) button.classList.toggle('lit', compared.includes(key));
   }
 
-  function switchMode(useSyllables) {
+  function selectMode(useSyllables) {
     syllableMode = useSyllables;
     // Keep the demo in Letters and start Syllables with the rhythm alone.
     if (usingExample) pattern.value = useSyllables ? '' : 'fjfj';
     $('lettersMode').setAttribute('aria-pressed', String(!useSyllables));
     $('syllablesMode').setAttribute('aria-pressed', String(useSyllables));
     pattern.placeholder = useSyllables ? 'Optional, e.g. f|j|f' : 'Type a pattern…';
+  }
+
+  function switchMode(useSyllables) {
+    selectMode(useSyllables);
     updatePattern();
   }
 
@@ -234,11 +238,13 @@ export function setupControls(onChange, patternKeys) {
   });
   for (const name of ['hands', 'fingers', 'repeats']) $(name).onchange = onChange;
   $('reset').onclick = () => {
-    filters.resetDifficulty();
+    filters.resetRanges();
     $('hands').checked = true;
     $('fingers').checked = $('repeats').checked = false;
     setStrength(100);
   };
+  // Reset the mode and example even if the browser restored old form values.
+  selectMode(true);
   buildKeyboard();
   pattern.setSelectionRange(pattern.value.length, pattern.value.length);
   document.querySelector('[data-value="100"]').classList.add('current');

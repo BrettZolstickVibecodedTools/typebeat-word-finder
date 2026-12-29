@@ -12,9 +12,16 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - uses: actions/checkout@v5
+        with:
+          ref: 80325be19a00909e9ce9f7cacd8168d1059d0e57
+          path: baseline
+          persist-credentials: false
       - name: Prepare Chrome checks
         run: |
           node tools/build-offline.js
           npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
       - name: Benchmark UI with a fresh context for each run
         run: node qa/browser.mjs
+      - name: Verify the site and offline build
+        run: node qa/verify.mjs

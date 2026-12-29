@@ -1,6 +1,6 @@
-import { bare, outputFor } from './matcher.js?v=6';
-import { rank, shuffle } from './dictionary.js?v=6';
-import { $, copyWords, format, makeButton, wordTile } from './ui.js?v=7';
+import { bare, outputFor } from './matcher.js?v=9';
+import { rank, shuffle } from './dictionary.js?v=9';
+import { $, copyWords, format, makeButton, wordTile } from './ui.js?v=9';
 
 const FIRST_PAGE = 36;
 const NEXT_PAGE = 60;
@@ -55,27 +55,29 @@ export function setupResults(lists, actions) {
   function tiles(from, to) {
     const fragment = document.createDocumentFragment();
     for (const item of state.matches.slice(from, to)) {
-      const word = item.entry.word;
+      const { entry, choices } = item;
+      const word = entry.word;
       const tile = wordTile({
         word,
-        clipboardText: copyText(item.entry),
+        clipboardText: copyText(entry),
         saved: lists.favorites.has(word),
         added: lists.custom.has(word),
         misses: item.misses,
-        difficulty: item.entry.difficulty,
+        difficulty: entry.difficulty,
+        commonness: entry.commonness,
         fit: item.fit,
-        estimated: state.syllableMode && item.entry.estimated,
+        estimated: state.syllableMode && entry.estimated,
         onStar: actions.toggleStar,
       });
-      if (item.choices) {
-        const button = makeButton('split-count', `View ${item.choices.length} matching splits of ${word}`);
-        button.textContent = String(item.choices.length);
+      if (choices) {
+        const button = makeButton('split-count', `View ${choices.length} matching splits of ${word}`);
+        button.textContent = String(choices.length);
         button.setAttribute('aria-haspopup', 'dialog');
-        button.onclick = () => showSplits(item.choices, item.entry.marked);
+        button.onclick = () => showSplits(choices, entry.marked);
         tile.append(button);
       }
       if (state.syllableMode) {
-        const preview = () => actions.preview(item.entry.marked);
+        const preview = () => actions.preview(entry.marked);
         tile.addEventListener('mouseenter', preview);
         tile.addEventListener('focusin', preview);
         tile.addEventListener('mouseleave', restorePreview);
@@ -125,7 +127,7 @@ export function setupResults(lists, actions) {
   }
 
   function render() {
-    rank(state.matches, lists);
+    rank(state.matches, lists, actions.lookup);
     if (state.syllableMode) restorePreview();
     const count = state.matches.length;
     $('count').textContent = format(count);
@@ -174,9 +176,14 @@ export function setupResults(lists, actions) {
   };
   $('copyAll').onclick = () => {
     const output = [];
+    if (state.syllableMode && !state.input.includes('|')) {
+      for (const item of state.matches) item.appendReadings(output);
+      return copyWords(output);
+    }
     for (const item of state.matches) {
-      if (item.choices) {
-        for (const choice of item.choices) output.push(copyText(choice));
+      const choices = item.choices;
+      if (choices) {
+        for (const choice of choices) output.push(copyText(choice));
       } else {
         output.push(copyText(item.entry));
       }

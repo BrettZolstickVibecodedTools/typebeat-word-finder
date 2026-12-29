@@ -37,8 +37,15 @@ From the repository root, run the following steps.
 ```sh
 python3 tools/pronunciation/build.py raw generated --workers 4  # Build the vocabulary, alignments and audit.
 cp generated/words.txt generated/estimates.txt data/  # Install the two matching lists together after review.
+python3 tools/pronunciation/ratings.py raw/large_en.msgpack.gz data  # Align frequencies and estimate flags with the new rows.
 node --test  # Validate all spellings, timings, matching and the offline build.
 node tools/build-offline.js  # Write the standalone HTML into build/ (opt.)
 ```
 
 Use `--reuse-phones` only when the input sources, vocabulary and phonetic transcription logic are unchanged. Keep `phones.tsv` and `audit.tsv` outside the published site. Update cache keys for changed modules and data together. See [CREDITS.txt](../../CREDITS.txt) for attribution and license terms.
+
+## Frequency data
+
+The ratings step requires Python's `msgpack` package and [Robyn Speer's English wordfreq data](https://raw.githubusercontent.com/rspeer/wordfreq/05bb72ed0b15bd76017456218eeac9fa845e4283/wordfreq/data/large_en.msgpack.gz) saved as `raw/large_en.msgpack.gz`. The script checks the SHA-256 of that compressed file. Run this step whenever either dictionary list changes. Deploy `ratings.txt` and `words.txt` with the same cache version.
+
+The rating for each spelling is its relative position on wordfreq's logarithmic frequency scale. The most frequent bin scores 100 and the rarest recorded bin scores 1. Zero means the spelling has no frequency in this list. Each byte stores that score in the low seven bits and the estimate flag in the high bit. The site reads the Base64 version directly. See [CREDITS.txt](../../CREDITS.txt) for the data license.

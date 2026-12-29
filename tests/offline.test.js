@@ -7,9 +7,9 @@ test('the offline export embeds working modules, the dictionary, credits and fou
   const page = buildOffline();
   const words = readFileSync(new URL('../data/words.txt', import.meta.url), 'utf8');
   assert.ok(page.includes(words));
-  const estimates = readFileSync(new URL('../data/estimates.txt', import.meta.url), 'utf8');
-  assert.ok(page.includes(`<script id="embeddedEstimates" type="text/plain">${estimates}</script>`));
-  assert.doesNotMatch(page, /<link rel="stylesheet"|href="CREDITS\.txt"/);
+  const ratings = readFileSync(new URL('../data/ratings.txt', import.meta.url), 'utf8');
+  assert.ok(page.includes(`<script id="embeddedRatings" type="text/plain">${ratings}</script>`));
+  assert.doesNotMatch(page, /<link rel="(?:stylesheet|preload)"|href="CREDITS\.txt"/);
   assert.equal(page.match(/data:font\/woff;base64,/g)?.length, 4);
   const moduleURL = page.match(/<script type="module" src="([^"]+)"/)?.[1];
   assert.ok(moduleURL?.startsWith('data:text/javascript;base64,'));

@@ -6,12 +6,14 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101016">
   <title>Word finder for type!beat</title>
+  <link rel="preload" href="data/words.txt?v=9" as="fetch" crossorigin>
+  <link rel="preload" href="data/ratings.txt?v=9" as="fetch" crossorigin>
   <link rel="stylesheet" href="css/base.css?v=6">
   <link rel="stylesheet" href="css/finder.css?v=7">
   <link rel="stylesheet" href="css/dialogs.css?v=6">
   <link rel="stylesheet" href="css/responsive.css?v=6">
-  <link rel="stylesheet" href="css/rhythm.css?v=6">
-  <script type="module" src="js/main.js?v=8"></script>
+  <link rel="stylesheet" href="css/rhythm.css?v=9">
+  <script type="module" src="js/main.js?v=9"></script>
 </head>
 <body>
   <!-- A single set of vector symbols keeps the interface working offline. -->
@@ -58,8 +60,8 @@
         <div class="section-head">
           <h2 id="patternTitle"><svg class="icon"><use href="#i-keyboard"/></svg><label for="pattern">Key pattern</label></h2>
           <div class="mode" role="group" aria-label="Match by">
-            <button id="lettersMode" aria-pressed="false">Letters</button>
             <button id="syllablesMode" aria-pressed="true">Syllables</button>
+            <button id="lettersMode" aria-pressed="false">Letters</button>
           </div>
         </div>
         <div class="entry">
@@ -104,11 +106,26 @@
               <input type="number" id="maxDifficulty" aria-label="Maximum typing difficulty" min="0" max="100" value="100">
             </div>
           </div>
-          <div id="difficultyTrack">
+          <div id="difficultyTrack" class="range-track">
             <input type="range" id="easy" aria-label="Lower difficulty bound" min="0" max="100" value="0">
             <input type="range" id="hard" aria-label="Upper difficulty bound" min="0" max="100" value="100">
           </div>
           <div class="split"><span>Easy</span><button id="anyDifficulty" class="plain">Any difficulty</button><span>Hard</span></div>
+        </div>
+        <div class="difficulty commonness" role="group" aria-label="Word commonness">
+          <div class="section-head">
+            <strong>Commonness</strong>
+            <div class="limits">
+              <label><input type="number" id="minCommonness" aria-label="Minimum commonness percentage" min="0" max="100" value="0">%</label>
+              <span>–</span>
+              <label><input type="number" id="maxCommonness" aria-label="Maximum commonness percentage" min="0" max="100" value="100">%</label>
+            </div>
+          </div>
+          <div id="commonnessTrack" class="range-track">
+            <input type="range" id="rare" aria-label="Lower commonness bound" min="0" max="100" value="0">
+            <input type="range" id="common" aria-label="Upper commonness bound" min="0" max="100" value="100">
+          </div>
+          <div class="split"><span>Rare</span><button id="anyCommonness" class="plain">Any frequency</button><span>Common</span></div>
         </div>
         <div class="strength">
           <div class="section-head">
@@ -323,8 +340,9 @@
       <p>Leave the key pattern blank in <b>Syllables</b> to search by rhythm alone. Each note matches one syllable. Pauses add silence without adding syllables. Choose a view beside <b>Rhythm</b> at any time.</p>
       <p><b>type!beat</b> — Click the word to add a split. Drag dotted lines to retime them or double-click to remove one. Shift-drag a divider to insert a pause. Drag either edge of a pause or double-click it to remove it. Click the ruler to set the caret and press D to subdivide. With the timeline focused, use the wheel to zoom and Shift-scroll to pan.</p>
       <p><b>Sheet music</b> — Choose a note value and click the staff’s + to append it, or click a note to replace it. Turn on Rest to add silence after a note. Double-click a rest to remove it in the grid.</p>
-      <p>The timeline previews your input or the first match. Hover over a result or focus it to see both scores and preview its syllables. <b>Play loop</b> clicks once per syllable. <b>Metronome</b> adds a lower click on each quarter note.</p>
+      <p>The timeline previews your input or the first match. Hover over a result or focus it to see scores and preview its syllables. <b>Play loop</b> clicks once per syllable. <b>Metronome</b> adds a lower click on each quarter note.</p>
       <p><b>Rhythm fit</b> compares the slowest and fastest syllables in letters per beat. Equal rates give 100%. Four quarters give <b>ru|ta|ba|ga</b> 100% and <b>cal|cu|la|tor</b> 80%. Changing BPM changes playback speed and leaves the proportions intact.</p>
+      <p><b>Commonness</b> uses English word frequencies from Robyn Speer’s wordfreq. The scale runs from 1% for the rarest recorded words to 100% for the most common word. A score of 0% means no frequency was available, including for new custom spellings. Raise the minimum for familiar words or lower the maximum for rarer ones.</p>
       <p><b>Typing difficulty</b> estimates QWERTY effort from 0 to 100. Longer words, pinky keys, reaching across rows, same-hand runs and repeated fingers raise the score. Use the same minimum and maximum to select one difficulty or word length.</p>
       <h3>Matching rules</h3>
       <p><b>Hands</b> match each letter to its side of the keyboard. Purple is left and mint is right.</p>
