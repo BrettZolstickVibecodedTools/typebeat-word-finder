@@ -61,7 +61,7 @@ export function makeButton(className, label, iconName) {
 }
 
 // Draw boundaries from the exact timing the button copies, including personal splits.
-export function wordTile({ word, clipboardText, saved, added, misses, fit, estimated, commonness,
+export function wordTile({ word, clipboardText, saved, added, misses, fit, wpm, estimated, commonness,
   difficulty = typingDifficulty(word), onRemove, onStar }) {
   const tile = document.createElement('div');
   tile.className = 'word' + (saved && !onRemove ? ' saved' : '') + (added ? ' custom' : '');
@@ -92,7 +92,16 @@ export function wordTile({ word, clipboardText, saved, added, misses, fit, estim
     timing.textContent = fit + '% fit';
     scores.append(timing);
   }
-  scores.append('Difficulty ' + difficulty);
+  if (wpm != null) {
+    const pace = document.createElement('span');
+    pace.className = 'word-pace';
+    pace.textContent = wpm + ' WPM';
+    scores.append(pace);
+  }
+  const effort = document.createElement('span');
+  effort.className = 'effort';
+  effort.textContent = 'Difficulty ' + difficulty;
+  scores.append(effort);
   const frequency = commonness ? commonness + '%' : '0% (unlisted)';
   if (commonness != null) {
     const label = document.createElement('span');
@@ -109,6 +118,7 @@ export function wordTile({ word, clipboardText, saved, added, misses, fit, estim
   text.append(spelling, scores);
   const breaks = groups.length > 1 ? ', syllables ' + groups.join(', ') : '';
   text.setAttribute('aria-label', 'Copy ' + word + breaks + (fit == null ? '' : ', rhythm fit ' + fit + '%') +
+    (wpm == null ? '' : ', ' + wpm + ' WPM') +
     ', typing difficulty ' + difficulty + ' out of 100' +
     (commonness == null ? '' : ', commonness ' + frequency) +
     (estimated ? ', estimated pronunciation or syllable breaks' : ''));

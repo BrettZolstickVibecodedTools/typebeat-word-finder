@@ -1,6 +1,6 @@
 import { bare, outputFor } from './matcher.js?v=9';
-import { rank, shuffle } from './dictionary.js?v=9';
-import { $, copyWords, format, makeButton, wordTile } from './ui.js?v=9';
+import { rank, shuffle } from './dictionary.js?v=10';
+import { $, copyWords, format, makeButton, wordTile } from './ui.js?v=10';
 
 const FIRST_PAGE = 36;
 const NEXT_PAGE = 60;
@@ -66,6 +66,7 @@ export function setupResults(lists, actions) {
         difficulty: entry.difficulty,
         commonness: entry.commonness,
         fit: item.fit,
+        wpm: item.wpm,
         estimated: state.syllableMode && entry.estimated,
         onStar: actions.toggleStar,
       });
@@ -110,7 +111,7 @@ export function setupResults(lists, actions) {
       retry.onclick = actions.addWords;
     } else if (filtered) {
       const reversed = filters.minDifficulty > filters.maxDifficulty ||
-        (syllableMode && filters.minLength > filters.maxLength);
+        (syllableMode && filters.minWpm > filters.maxWpm);
       note.textContent = reversed ? 'The minimum must be at most the maximum.'
         : 'No words meet these filters. Try a wider range.';
       retry.textContent = 'Clear filters';

@@ -1,4 +1,4 @@
-import { $ } from './ui.js?v=9';
+import { $ } from './ui.js?v=10';
 
 // Keep a single pair of inclusive bounds for the slider, number fields and search.
 export function setupRanges(onChange) {

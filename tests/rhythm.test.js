@@ -30,7 +30,7 @@ test('direct input and the timeline agree on sixteenths, dotted notes and the fi
   }
 });
 
-test('empty pattern searches by rhythm and respects exact length, fit, favorites and custom entries', () => {
+test('empty pattern searches by rhythm and respects exact WPM, fit, favorites and custom entries', () => {
   const profile = lists();
   profile.custom.set('rutabega', 'ru|ta|be|ga');
   profile.favorites.set('hibernators', 'hib|ern|at|ors');
@@ -42,8 +42,8 @@ test('empty pattern searches by rhythm and respects exact length, fit, favorites
   };
   assert.deepEqual(search({ minFit: 80 }), [['hibernators', 80], ['rutabega', 100]]);
   assert.deepEqual(search({ minFit: 81 }), [['rutabega', 100]]);
-  assert.deepEqual(search({ minLength: 7, maxLength: 7 }), [['analogy', 67]]);
-  assert.deepEqual(search({ minFit: 100, minLength: 9 }), []);
+  assert.deepEqual(search({ minWpm: 42, maxWpm: 42 }), [['analogy', 67]]);
+  assert.deepEqual(search({ minFit: 100, minWpm: 49 }), []);
 });
 
 test('rhythm keeps hand and finger checks, the independent repeat rule and copied breaks', () => {
