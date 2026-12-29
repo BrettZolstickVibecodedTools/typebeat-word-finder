@@ -1,4 +1,4 @@
-import { BEAT, timeline } from './rhythm.js?v=4';
+import { BEAT, timeline } from './rhythm.js?v=6';
 
 // The audio clock drives both the click schedule and the playhead. Timers only
 // fill a short buffer ahead of playback, so a late repaint won't move a click.

@@ -570,13 +570,17 @@ Pronunciation and syllable data
 ===============================
 
 The word finder selects US readings, converts phonetic symbols, aligns sounds
-to the existing vocabulary, and supplies original corrections and estimates.
+to a new combined vocabulary, and supplies original corrections and estimates.
 The resulting markings and audit table are modified data. No source certifies
 the breaks for a particular performance.
 
-Moby Hyphenator II, Grady Ward, public domain
-https://www.gutenberg.org/ebooks/3204
-Spelling divisions are used with matching pronunciation counts.
+Moby Words II, Grady Ward, public domain
+https://www.gutenberg.org/ebooks/3201
+The single-word list supplies spellings only.
+
+ENABLE, M. Cooper and Alan Beale, public domain
+https://github.com/dolph/dictionary/blob/master/enable1.txt
+See the ENABLE notice above. Only alphabetic spellings are used.
 
 CMU Pronouncing Dictionary
 https://github.com/cmusphinx/cmudict

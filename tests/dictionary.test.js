@@ -9,14 +9,20 @@ const newLists = () => ({ custom: new Map(), favorites: new Map(), prefer: false
 const rules = { hands: true, fingers: false, repeats: false };
 const query = { input: 'f|j|f', syllableMode: true, strength: 100, rules };
 
-test('the public dictionary contains one valid entry per spelling', () => {
+test('the public dictionary groups distinct valid splits in one row per spelling', () => {
   const text = readFileSync(new URL('../data/words.txt', import.meta.url), 'utf8');
   const lines = text.trim().split(/\r?\n/);
   const words = new Set();
-  for (const [index, marked] of lines.entries()) {
-    assert.ok(validEntry(marked), `Invalid entry on line ${index + 1}: ${marked}`);
-    assert.ok(!words.has(bare(marked)), `Duplicate spelling on line ${index + 1}: ${marked}`);
-    words.add(bare(marked));
+  for (const [index, line] of lines.entries()) {
+    const forms = line.split(' ');
+    const word = bare(forms[0]);
+    assert.ok(!words.has(word), `Duplicate spelling on line ${index + 1}: ${word}`);
+    assert.equal(new Set(forms).size, forms.length, line);
+    for (const marked of forms) {
+      assert.ok(validEntry(marked), `Invalid split on line ${index + 1}: ${marked}`);
+      assert.equal(bare(marked), word);
+    }
+    words.add(word);
   }
   for (const word of ['risk', 'wish', 'corn']) assert.ok(words.has(word));
 });

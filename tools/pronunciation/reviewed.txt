@@ -1,51 +1,310 @@
-# Common sung forms and spelling decisions. Context can change the reading.
-to|mor|row yes|ter|day yes|ter|days to|day to|night to|geth|er to|ward
-ex|am|ple syl|la|ble syl|la|bles rhy|thm rhy|thms rhyth|mic
-beat|map beat|maps type|beat off|beat key|board key|boards key|stroke key|strokes
-re|mix sun|set sun|rise moon|light star|light sun|light star|fish play|ing play|er
-fire fires fired tire tires tired wire wires wired hire hires hired dire choir choirs
-fire|fly fire|flies fire|work fire|works camp|fire air|plane air|port
-rain|bow rain|bows rain|drop rain|drops snow|flake snow|ball base|ball
-ev|ery|one ev|ery|thing ev|ery|day ev|ery|bod|y ev|ery|where ev|ery ev|er
-an|y|one an|y|thing an|y|where some|one some|thing no|thing no|where
-some|times out|side in|side with|in with|out your|self al|ways al|most al|so
-in|to may|be per|fect beau|ti|ful beau|ty beau|ti|ful|ly pic|ture
-dic|tion|ar|y dic|tion|ar|ies ques|tion ac|tion mo|tion na|tion spe|cial
-li|on si|lent but|ter|fly but|ter|flies af|ter|noon flow|er flow|ers
-cof|fee choc|olate com|fort|a|ble mel|o|dy har|mo|ny
-won|der|ful wa|ter|mel|on straw|ber|ry earth|quake
-night|mare free|dom week|end an|y|way mean|while
-pi|a|no vi|o|lin vid|e|o ra|di|o po|em po|et po|et|ry
-qui|et peo|ple si|lence gui|tar ech|o o|cean o|k high|way high|light
-no|one note|book book|case blue|bird bird|song night|time break|fast foot|ball
-com|put|er head|phones tel|e|phone mi|cro|phone new|born post|card hand|writ|ing
-eve|ning lem|on|ade blue|ber|ry black|bird black|board re|play re|peat up|date
-for|ev|er some|where home|work char|ac|ter char|ac|ters dif|fer|ent fa|vor|ite fa|vor|ites
-fall|ing jump|ing work|ing sing|ing sing|er read|ing walk|ing sound|track un|der|stand
-cal|cu|la|tor ru|ta|ba|ga hi|ber|na|tor hi|ber|na|tors a|nal|o|gy
-ba|na|na el|e|phant or|ange or|ang|es fam|i|ly fam|i|lies fa|mil|iar
-mu|sic mu|si|cal mu|si|cian mu|si|cians mag|ic hap|py hap|pi|ness lev|el
-ap|ple ap|ples ta|ble ta|bles puz|zle bot|tle lit|tle sim|ple
-wa|ter wa|ters wa|ter|fall wa|ter|falls run|ning run|ner sin|gle
-danc|ing danc|er danced looked want|ed need|ed start|ed loved loves
-clothes friends thought strength strengths school through
-sci|ence sci|en|tist e|lec|tric e|lec|tric|i|ty busi|ness busi|ness|es
-wednes|day wednes|days tues|day thurs|day sat|ur|day
-is|land lis|ten lis|ten|ing li|brar|y res|tau|rant cam|er|a a|gain
-in|ter|est in|ter|est|ing in|ter|est|ed re|al|i|ty real real|ly
-el|e|va|tor u|ni|ver|si|ty ed|u|ca|tion vege|ta|ble vege|ta|bles
-colo|nel com|mu|ni|ca|tion de|vel|op|ment ge|og|ra|phy ge|om|e|try
-e|nough en|gine en|gi|neer a|bout a|gainst be|cause be|fore
-love heart world world|wide stars dream dreams dream|ing song songs
-an|i|mal ba|by beau|ti|ful|ness let|ter let|ters al|pha|bet hel|lo
-pe|ri|od weath|er sea|son ar|e|a ra|di|ant di|et
-sto|ry sto|ries col|or col|ors time hours hour our pow|er tow|er
-b|p|m typ|ing typ|ist game|play map|per map|ping
-be|gin be|gins be|gin|ning be|gin|nings be|gin|ner be|gin|ners
-sev|er|al up|load up|loads up|load|ed up|load|ing read|out read|outs
-down|load down|loads down|load|ed down|load|ing down|town out|put in|put
-dou|bling trou|bling cy|cling gam|bling bat|tling strug|gling jug|gler jug|glers
-ac|quire ac|quired ac|quires ac|quir|ing re|quire re|quired re|quires
-de|sire de|sired de|sires de|sir|ing in|spire in|spired in|spires in|spir|ing
-flour flours sour sours re|tire re|tired re|tires em|pire em|pires
-rec|ord rec|ords christ|mas
+# Mapper choices. Keep the preferred split first, followed by other accepted timings.
+im|pur|i|ty
+ac|a|dem|ic a|ca|de|mic ac|a|de|mic
+i|dol|iz|es i|dol|i|zes
+si|be|li|us si|bel|i|us
+i|so|la|ted i|sol|a|ted
+to|mor|row
+yes|ter|day
+ex|am|ple
+
+# Related forms and words used by mappers.
+im|pur|i|ties
+pur|i|ty
+pur|i|fy
+pur|i|fied
+ac|a|dem|ics a|ca|de|mics ac|a|de|mics
+ac|a|dem|i|cal|ly a|ca|de|mi|cal|ly ac|a|dem|ic|ally a|ca|de|mi|cally
+i|dol
+i|dols
+i|dol|ize
+i|dol|ized
+i|dol|iz|ing i|dol|i|zing
+i|so|late i|sol|ate
+i|so|lates i|sol|ates
+i|so|la|ting i|sol|a|ting
+i|so|la|tion i|sol|a|tion
+yes|ter|days
+to|mor|rows
+ex|am|ples
+syl|la|ble
+syl|la|bles
+rhy|thm
+rhy|thms
+rhyth|mic
+beat|map
+beat|maps
+type|beat
+key|board
+key|boards
+map|per
+map|pers
+map|ping
+off|beat
+me|tro|nome met|ro|nome
+ru|ta|ba|ga
+hi|ber|na|tors
+a|nal|o|gy a|na|lo|gy
+cal|cu|la|tor
+a|s|a|p a|sap
+b|p|m
+o|k
+pi|a|no
+pi|a|nos
+mu|sic
+mu|si|cal
+mu|si|cian
+ech|o e|cho
+mel|o|dy me|lo|dy
+har|mo|ny
+gui|tar
+vid|e|o vi|de|o
+ra|di|o
+dic|tion|ar|y dic|tion|a|ry
+dic|tion|ar|ies dic|tion|a|ries
+e|lec|tric
+e|lec|tric|i|ty e|lec|tri|ci|ty
+o|cean
+o|ceans
+sing|er
+sing|ing
+play|er
+play|ing
+re|mix
+sun|set
+sun|rise
+day|light
+mid|night
+night|time
+star|light
+sun|light
+moon|light
+key|stroke
+high|way
+hand|writ|ing
+to|geth|er to|ge|ther
+
+# Common reductions, silent letters and words with several sung readings.
+ap|ple
+ap|ples
+ta|ble
+ta|bles
+lit|tle
+bot|tle
+peo|ple
+sim|ple
+puz|zle
+qui|et
+po|em
+po|et
+po|et|ry
+sci|ence
+li|on
+or|ange
+or|ang|es
+wa|ter
+hea|vy heav|y
+ea|sy
+fam|i|ly fam|ily
+fam|i|lies fam|ilies
+cam|er|a cam|era
+ev|ery ev|er|y
+ev|ery|one ev|er|y|one
+ev|ery|day ev|er|y|day
+ev|ery|thing ev|er|y|thing
+ev|ery|bod|y ev|er|y|bod|y
+ev|ery|where ev|er|y|where
+dif|fer|ent dif|ferent
+in|ter|est in|terest
+in|ter|est|ing in|terest|ing
+fa|vor|ite fa|vorite
+fa|vor|ites fa|vorites
+choco|late choc|o|late
+vege|ta|ble veg|e|ta|ble
+vege|ta|bles veg|e|ta|bles
+com|fort|a|ble comf|orta|ble
+ac|tu|al|ly ac|tual|ly ac|tually
+busi|ness
+wednes|day
+wednes|days
+tues|day
+thurs|day
+sat|ur|day sat|urday
+eve|ning
+beau|ti|ful
+beau|ty
+ba|na|na
+be|gin
+trou|bling
+jug|gler
+match|es
+need|ed nee|ded
+want|ed wan|ted
+walked
+through
+queue
+lis|ten
+of|ten
+is|land
+cas|tle
+hon|est
+know|ledge
+an|swer
+fire fi|re
+fires fi|res
+fired fi|red
+hour ho|ur
+hours ho|urs
+our o|ur
+choir cho|ir
+flow|er
+pow|er power
+ti|ger
+but|ter|fly
+rea|son
+run|ning
+some|one
+some|thing
+some|where
+no|thing
+no|where
+some|times
+out|side
+in|side
+your|self
+al|ways
+in|to
+may|be
+be|cause
+com|pu|ter com|put|er
+com|pu|ters com|put|ers
+
+# Common word senses and inseparable spelling groups.
+real re|al
+mouse
+said
+air
+here
+fine
+rose
+house
+wire wi|re
+tired ti|red
+a|bout
+but|ton
+sto|ry
+sto|ries
+free|dom
+his|to|ry his|tory
+mys|ter|y
+be|yond
+a|cross
+be|tween
+dou|ble
+trou|ble
+rock|et
+rock|ets
+with|in
+with|out
+what|ev|er
+for|ev|er
+sev|er|al sev|eral
+a|noth|er an|oth|er
+pine|ap|ple
+pine|ap|ples
+wa|ter|mel|on
+un|der|stand
+mis|un|der|stand|ing
+lib|rar|y li|brar|y li|brary
+res|tau|rant res|taurant
+coun|try
+dan|cing danc|ing
+speak|ing spea|king
+read|ing rea|ding
+feel|ing fee|ling
+work|ing
+kitch|en
+oth|er o|ther
+moth|er mo|ther
+hon|ey ho|ney
+mag|ic ma|gic
+hu|man
+el|e|phant e|le|phant
+a|bil|i|ty a|bi|li|ty
+tick|et
+na|tion|al na|tio|nal
+in|ter|na|tion|al in|ter|na|tio|nal
+ac|tion
+vi|sion
+blessed bless|ed
+learned learn|ed
+be|loved be|lov|ed
+fa|mil|iar fa|mil|i|ar
+fi|nal|ly fi|nally
+com|mu|ni|ty
+man|y ma|ny
+ar|e|a a|re|a
+com|pa|ny
+choc|o|lates choco|lates
+car|a|mel car|amel
+li|brar|ies lib|rar|ies li|braries
+of|fice
+in|ter|net
+an|i|mal a|ni|mal
+su|per|cal|i|frag|i|lis|tic|ex|pi|al|i|do|cious
+
+# Common onsets and alternatives across affixes.
+a|round
+a|rise
+a|ris|ing a|ri|sing
+a|re|na
+de|rive
+he|ro
+he|roes
+ze|ro
+he|ro|ic
+hon|es|ty hon|est|y
+de|pend
+at|tend
+cel|e|brate ce|le|brate cel|eb|rate
+cel|e|bra|tion ce|le|bra|tion cel|eb|ra|tion
+cel|e|bra|tions ce|le|bra|tions cel|eb|ra|tions
+cel|e|bra|ted ce|le|bra|ted cel|eb|ra|ted
+cel|e|bra|ting ce|le|bra|ting cel|eb|ra|ting
+ce|leb|ri|ty ce|le|bri|ty
+op|er|a op|era
+sat|ire sat|i|re
+men|u me|nu
+mem|o|ry mem|or|y me|mo|ry mem|ory
+mem|o|ries mem|or|ies me|mo|ries mem|ories
+tech|nol|o|gy tech|no|lo|gy
+bi|ol|o|gy bi|o|lo|gy
+an|thol|o|gy an|tho|lo|gy
+psy|chol|o|gy psy|cho|lo|gy
+de|moc|ra|cy de|mo|cra|cy
+dem|o|crat|ic dem|o|cra|tic de|mo|cra|tic
+dig|i|tal di|gi|tal
+broth|er bro|ther
+broth|ers bro|thers
+log|ic lo|gic
+cen|ter cent|er
+twen|ty
+fun|da|men|tal
+fun|da|men|tal|ly
+ve|loc|i|ty ve|lo|ci|ty
+un|com|fort|a|ble un|comf|orta|ble
+un|be|liev|a|ble un|be|lie|va|ble
+be|liev|a|ble be|lie|va|ble
+read|er rea|der
+read|ers rea|ders
+hold|er hol|der
+writ|er wri|ter
+tak|ing ta|king
+in|dus|try in|du|stry
+in|dus|tries in|du|stries
+par|a|graph par|ag|raph
+par|a|graphs par|ag|raphs
+ad|jec|tive
+ad|jec|tives
+di|a|mond dia|mond
+di|a|monds dia|monds

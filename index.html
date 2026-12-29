@@ -6,12 +6,12 @@
   <meta name="color-scheme" content="dark">
   <meta name="theme-color" content="#101016">
   <title>Word finder for type!beat</title>
-  <link rel="stylesheet" href="css/base.css?v=4">
-  <link rel="stylesheet" href="css/finder.css?v=5">
-  <link rel="stylesheet" href="css/dialogs.css?v=4">
-  <link rel="stylesheet" href="css/responsive.css?v=4">
-  <link rel="stylesheet" href="css/rhythm.css?v=5">
-  <script type="module" src="js/main.js?v=5"></script>
+  <link rel="stylesheet" href="css/base.css?v=6">
+  <link rel="stylesheet" href="css/finder.css?v=6">
+  <link rel="stylesheet" href="css/dialogs.css?v=6">
+  <link rel="stylesheet" href="css/responsive.css?v=6">
+  <link rel="stylesheet" href="css/rhythm.css?v=6">
+  <script type="module" src="js/main.js?v=6"></script>
 </head>
 <body>
   <!-- A single set of vector symbols keeps the interface working offline. -->
@@ -72,6 +72,7 @@
         </div>
         <div class="pattern-info">
           <button id="pipe" class="plain" aria-label="Insert syllable break" title="Insert a syllable break"><kbd>|</kbd> Add break</button>
+          <button id="inputSplits" class="plain" aria-haspopup="dialog" hidden></button>
           <span id="length">4 letters</span>
         </div>
         <div id="keyboard" role="group" aria-label="QWERTY keyboard"></div>
@@ -208,7 +209,7 @@
             <svg class="icon"><use href="#i-shuffle"/></svg>
             Shuffle
           </button>
-          <button class="btn primary" id="copyAll" title="Copy all matching words, one per line">
+          <button class="btn primary" id="copyAll" title="Copy every matching split, one per line">
             <svg class="icon"><use href="#i-copy"/></svg>
             Copy all
           </button>
@@ -239,7 +240,17 @@
          target="_blank" rel="noopener noreferrer">View on GitHub</a>
     </footer>
   </main>
-  <!-- Dictionary and favorites share the same list dialog. -->
+  <!-- Syllable options and personal lists use native dialog controls. -->
+  <dialog id="splits" aria-labelledby="splitTitle">
+    <div class="modal-head">
+      <h2 id="splitTitle"></h2>
+      <button class="plain icon-only dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p>Click a split to copy it. <b>Use pattern</b> puts it in the search box.</p>
+      <div id="splitRows"></div>
+    </div>
+  </dialog>
   <dialog id="collection" aria-labelledby="collectionTitle">
     <div class="modal-head"><h2 id="collectionTitle"></h2><button class="plain icon-only dismiss" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <div class="modal-body">
@@ -306,6 +317,7 @@
       <p><b>Letters</b> keeps the same number of letters. Enter <b>fj|fj</b> and a result like <b>risk</b> copies as <b>ri|sk</b>. The bars are hidden on the word tiles.</p>
       <p><b>Syllables</b> counts groups separated by <b>|</b> and compares only their first keys. For example, <b>f|j|f</b> can match <b>to|mor|row</b> by hand. Turn off both pattern switches to match only the syllable count. Copying uses the result’s own breaks.</p>
       <p>When you enter an unmarked dictionary word, syllable mode uses its stored breaks. Other unmarked inputs count as one syllable. Use <b>Add break</b> or type <b>|</b> to specify your own.</p>
+      <p>Type a word and select <b>splits</b> below the input to see all its readings. A number beside a result opens the splits that match your filters. Click a split to copy it or choose <b>Use pattern</b> to search with it. <b>Copy all</b> includes each matching split on a separate line.</p>
       <p>Built-in breaks follow a common US pronunciation, as in <b>yes|ter|day</b>. Hover over a word or focus it to see whether its syllables are estimated. If the singer phrases a word differently, add your own breaks in <b>My dictionary</b>.</p>
       <h3>Rhythm</h3>
       <p>Leave the key pattern blank in <b>Syllables</b> to search by rhythm alone. Each note matches one syllable. Pauses add silence without adding syllables. Choose a view beside <b>Rhythm</b> at any time.</p>
@@ -332,7 +344,7 @@
       <p>Click a word to copy it or its star to pin it above other matches. <b>Favor custom words</b> puts your own entries next. Closer matches come first within each group. <b>Shuffle</b> mixes the words within each group. <b>Copy all</b> includes matches below “Show more”.</p>
       <p>Favorites and custom words stay in this browser when storage is available. Use <b>Export backup</b> in either list to save both as a JSON file. <b>Import backup</b> merges both lists. Use the .txt buttons to share just one list. Your lists stay in this browser unless you export them.</p>
       <details id="notices"><summary>Dictionary and font credits</summary>
-        <p>The English list is a modified version of SCOWL from the US English Hunspell dictionary, with expanded word forms, names and selected mapping terms. Some entries are abbreviations. Pronunciations come from CMUdict, ISLE and Misaki, with reviewed readings and estimates for other entries. Breaks are mapped to spelling with help from Moby Hyphenator. Estimates include words inferred with CMU Flite. The fonts are Space Grotesk, DM Sans and DM Mono.</p>
+        <p>The dictionary combines SCOWL (US Hunspell), ENABLE, Moby Words, pronunciation lists and mapping terms. It includes names and abbreviations. Spoken syllables are mapped to letters using CMUdict, ISLE, Misaki and selected corrections. Other readings are estimated, including some from CMU Flite. The fonts are Space Grotesk, DM Sans and DM Mono.</p>
         <pre id="credits"><a href="CREDITS.txt">Read the full credits</a></pre>
       </details>
     </div>

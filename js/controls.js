@@ -1,7 +1,7 @@
-import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=4';
-import { $, makeButton, notify } from './ui.js?v=5';
-import { setupDifficulty } from './difficulty.js?v=5';
-import { setupRhythm } from './editor.js?v=5';
+import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=6';
+import { $, makeButton, notify } from './ui.js?v=6';
+import { setupDifficulty } from './difficulty.js?v=6';
+import { setupRhythm } from './editor.js?v=6';
 
 function setupFilters(onChange) {
   const difficulty = setupDifficulty(onChange);
@@ -245,6 +245,12 @@ export function setupControls(onChange, patternKeys) {
 
   return {
     query, display, setStrength, clearFilters: filters.clear, preview: editor.labelNotes,
+    useSplit(marked) {
+      usingExample = false;
+      pattern.value = marked;
+      updatePattern();
+      pattern.focus();
+    },
     example() {
       usingExample = false;
       pattern.value = syllableMode ? 'f|j|f' : 'fjfj';
