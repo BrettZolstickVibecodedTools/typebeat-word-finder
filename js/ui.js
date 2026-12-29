@@ -60,7 +60,7 @@ export function makeButton(className, label, iconName) {
   return button;
 }
 
-// The button shows plain letters. Only its clipboard value carries the syllable marks.
+// Draw boundaries from the exact timing the button copies, including personal splits.
 export function wordTile({ word, clipboardText, saved, added, misses, fit, estimated,
   difficulty = typingDifficulty(word), onRemove, onStar }) {
   const tile = document.createElement('div');
@@ -71,11 +71,18 @@ export function wordTile({ word, clipboardText, saved, added, misses, fit, estim
   if (misses) text.title += ' · ' + misses + (misses === 1 ? ' missed check' : ' missed checks');
   const spelling = document.createElement('span');
   spelling.className = 'spelling';
-  for (const key of word) {
-    const glyph = document.createElement('span');
-    glyph.textContent = key;
-    glyph.className = side(key);
-    spelling.append(glyph);
+  // Extra bars used for timing do not create empty syllables or duplicate markers.
+  const groups = clipboardText.split('|').filter(Boolean);
+  for (const group of groups) {
+    const syllable = document.createElement('span');
+    syllable.className = 'syllable';
+    for (const key of group) {
+      const glyph = document.createElement('span');
+      glyph.textContent = key;
+      glyph.className = side(key);
+      syllable.append(glyph);
+    }
+    spelling.append(syllable);
   }
   const scores = document.createElement('span');
   scores.className = 'scores';
@@ -93,7 +100,8 @@ export function wordTile({ word, clipboardText, saved, added, misses, fit, estim
     scores.append(label);
   }
   text.append(spelling, scores);
-  text.setAttribute('aria-label', 'Copy ' + word + (fit == null ? '' : ', rhythm fit ' + fit + '%') +
+  const breaks = groups.length > 1 ? ', syllables ' + groups.join(', ') : '';
+  text.setAttribute('aria-label', 'Copy ' + word + breaks + (fit == null ? '' : ', rhythm fit ' + fit + '%') +
     ', typing difficulty ' + difficulty + ' out of 100' +
     (estimated ? ', estimated pronunciation or syllable breaks' : ''));
   text.onclick = () => copyWords([clipboardText]);
