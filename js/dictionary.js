@@ -1,5 +1,5 @@
-import { bare, compileRules, initials, makeEntry, validEntry } from './matcher.js?v=3';
-import { rhythmFit } from './rhythm.js?v=3';
+import { bare, compileRules, initials, makeEntry, validEntry } from './matcher.js?v=4';
+import { rhythmFit } from './rhythm.js?v=4';
 
 // Each index holds references to the same entry objects, grouped by the count a search needs.
 function append(index, count, entry) {
@@ -7,7 +7,9 @@ function append(index, count, entry) {
   index.get(count).push(entry);
 }
 
-export function createDictionary(text, lists) {
+export function createDictionary(text, lists, estimates = '') {
+  // Use spellings as keys so labels survive changes to the dictionary order.
+  const estimated = new Set(estimates.trim().split(/\s+/));
   const builtIn = new Map();
   const personal = new Map();
   const byLength = new Map();
@@ -18,6 +20,7 @@ export function createDictionary(text, lists) {
     if (!marked) continue;
     if (!validEntry(marked)) throw new Error(`Invalid dictionary entry: ${marked}`);
     const entry = makeEntry(marked);
+    entry.estimated = estimated.has(entry.word);
     builtIn.set(entry.word, entry);
   }
   if (!builtIn.size) throw new Error('The dictionary is empty.');
@@ -56,11 +59,12 @@ export function createDictionary(text, lists) {
 
   function search({ input, syllableMode, rules, strength, rhythm, filters = {} }) {
     const keys = patternKeys(input, syllableMode);
+    const estimatedInput = Boolean(syllableMode && !input.includes('|') && lookup(input)?.estimated);
     const index = syllableMode ? bySyllables : byLength;
     const ticks = syllableMode ? rhythm : null;
     const count = keys.length || ticks?.length || 0;
     // Do not silently discard a hand pattern when a grid edit changes the count.
-    if (ticks && ticks.length !== count) return { keys, count, matches: [], mismatch: true };
+    if (ticks && ticks.length !== count) return { keys, count, estimatedInput, matches: [], mismatch: true };
     const candidates = index.get(count) ?? [];
     const score = compileRules(keys, rules, strength);
     const { minLength = 1, maxLength = 64, minDifficulty = 0, maxDifficulty = 100, minFit = 0 } = filters;
@@ -95,7 +99,7 @@ export function createDictionary(text, lists) {
     if (ticks && keys && bare(input).length > count) {
       guide = input.includes('|') ? input.split('|').filter(Boolean).join('|') : lookup(input)?.marked;
     }
-    return { keys, count, matches, guide, missing: !candidates.length, blockedByRepeat, filtered };
+    return { keys, count, estimatedInput, matches, guide, missing: !candidates.length, blockedByRepeat, filtered };
   }
 
   rebuild();

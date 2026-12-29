@@ -519,6 +519,14 @@ main {
   pointer-events: none;
 }
 
+.estimate-label {
+  display: block;
+  color: var(--gold);
+  font: 700 .75rem/1.25 "DM Sans",sans-serif;
+  letter-spacing: 0;
+  -webkit-text-stroke: 0;
+}
+
 .word.custom .spelling::after {
   content: "";
   display: inline-block;

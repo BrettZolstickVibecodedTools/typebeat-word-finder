@@ -1,7 +1,7 @@
-import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=3';
-import { $, makeButton, notify } from './ui.js?v=3';
-import { setupDifficulty } from './difficulty.js?v=3';
-import { setupRhythm } from './editor.js?v=3';
+import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=4';
+import { $, makeButton, notify } from './ui.js?v=4';
+import { setupDifficulty } from './difficulty.js?v=4';
+import { setupRhythm } from './editor.js?v=4';
 
 function setupFilters(onChange) {
   const difficulty = setupDifficulty(onChange);
@@ -158,7 +158,7 @@ export function setupControls(onChange, patternKeys) {
     if (usingExample) pattern.value = useSyllables ? '' : 'fjfj';
     $('lettersMode').setAttribute('aria-pressed', String(!useSyllables));
     $('syllablesMode').setAttribute('aria-pressed', String(useSyllables));
-    pattern.placeholder = useSyllables ? 'Optional, e.g. f|j|j' : 'Type a pattern…';
+    pattern.placeholder = useSyllables ? 'Optional, e.g. f|j|f' : 'Type a pattern…';
     updatePattern();
   }
 
@@ -247,7 +247,7 @@ export function setupControls(onChange, patternKeys) {
     query, display, setStrength, clearFilters: filters.clear, preview: editor.labelNotes,
     example() {
       usingExample = false;
-      pattern.value = syllableMode ? 'f|j|j' : 'fjfj';
+      pattern.value = syllableMode ? 'f|j|f' : 'fjfj';
       updatePattern();
     },
   };

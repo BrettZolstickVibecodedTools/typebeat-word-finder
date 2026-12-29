@@ -15,7 +15,7 @@ test('a typed correction updates the spelling without duplicating the word', () 
 test('a backup restores both lists and respects existing custom breaks', () => {
   const lists = emptyLists();
   mergeWords(lists, 'custom', ['ex|am|ple']);
-  mergeWords(lists, 'favorites', ['ri|sk', 'to|morr|ow']);
+  mergeWords(lists, 'favorites', ['ri|sk', 'to|mor|row']);
   const json = JSON.stringify(backupData(lists));
   const restored = emptyLists();
   restoreBackup(restored, json);

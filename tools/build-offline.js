@@ -39,14 +39,17 @@ function escapeText(text) {
 
 export function buildOffline() {
   const words = read('data/words.txt');
-  if (words.includes('<')) throw new Error('Unexpected markup in the dictionary.');
+  const estimates = read('data/estimates.txt');
+  if (words.includes('<') || estimates.includes('<')) throw new Error('Unexpected markup in the dictionary.');
   const credits = escapeText(read('CREDITS.txt'));
   return read('index.html')
     .replace(/<link rel="stylesheet" href="([^"]+)">/g, (_, path) => embedStyles(path))
     .replace(/<pre id="credits">.*?<\/pre>/s, () => `<pre id="credits">${credits}</pre>`)
     .replace(/<script type="module" src="([^"]+)"><\/script>/, (_, path) =>
       `<script type="module" src="${embedModule(new URL(path, root))}"></script>`)
-    .replace('</body>', () => `<script id="embeddedWords" type="text/plain">${words}</script>\n</body>`);
+    .replace('</body>', () => `<script id="embeddedWords" type="text/plain">${words}</script>
+<script id="embeddedEstimates" type="text/plain">${estimates}</script>
+</body>`);
 }
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {

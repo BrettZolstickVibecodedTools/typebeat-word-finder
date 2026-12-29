@@ -41,8 +41,8 @@ test('clipboard output preserves timing markers and displays use the plain word'
   const risk = makeEntry('risk');
   assert.equal(outputFor(risk, 'fj|fj', false), 'ri|sk');
   assert.equal(outputFor(risk, '|f||jfj|', false), '|r||isk|');
-  const tomorrow = makeEntry('to|morr|ow');
+  const tomorrow = makeEntry('to|mor|row');
   assert.equal(tomorrow.word, 'tomorrow');
-  assert.equal(outputFor(tomorrow, 'f|j|j', true), 'to|morr|ow');
-  assert.equal(outputFor(tomorrow, 'ff|j|jj', true), 'to|morr|ow');
+  assert.equal(outputFor(tomorrow, 'f|j|f', true), 'to|mor|row');
+  assert.equal(outputFor(tomorrow, 'ff|j|fj', true), 'to|mor|row');
 });

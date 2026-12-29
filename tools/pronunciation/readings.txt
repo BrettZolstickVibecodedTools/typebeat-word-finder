@@ -1,0 +1,51 @@
+# US game vocabulary and selected common reduced readings, in ARPAbet.
+beatmap B IY1 T M AE2 P
+beatmaps B IY1 T M AE2 P S
+typebeat T AY1 P B IY2 T
+bpm B IY1 P IY1 EH1 M
+ok OW2 K EY1
+aah AA1
+fire F AY1 R
+fires F AY1 R Z
+fired F AY1 R D
+choir K W AY1 R
+choirs K W AY1 R Z
+firefly F AY1 R F L AY2
+fireflies F AY1 R F L AY2 Z
+firework F AY1 R W ER2 K
+fireworks F AY1 R W ER2 K S
+campfire K AE1 M P F AY2 R
+hour AW1 R
+hours AW1 R Z
+our AW1 R
+chocolate CH AO1 K L AH0 T
+vegetable V EH1 JH T AH0 B AH0 L
+vegetables V EH1 JH T AH0 B AH0 L Z
+hibernator HH AY1 B ER0 N EY2 T ER0
+hibernators HH AY1 B ER0 N EY2 T ER0 Z
+tires T AY1 R Z
+hired HH AY1 R D
+pleurae P L UH1 R IY0
+acquire AH0 K W AY1 R
+acquired AH0 K W AY1 R D
+acquires AH0 K W AY1 R Z
+require R IH0 K W AY1 R
+required R IH0 K W AY1 R D
+requires R IH0 K W AY1 R Z
+desire D IH0 Z AY1 R
+desired D IH0 Z AY1 R D
+desires D IH0 Z AY1 R Z
+desiring D IH0 Z AY1 R IH0 NG
+inspiring IH2 N S P AY1 R IH0 NG
+flour F L AW1 R
+flours F L AW1 R Z
+sour S AW1 R
+sours S AW1 R Z
+retire R IH0 T AY1 R
+retired R IH0 T AY1 R D
+retires R IH0 T AY1 R Z
+empire EH1 M P AY2 R
+empires EH1 M P AY2 R Z
+record R EH1 K ER0 D
+records R EH1 K ER0 D Z
+inspired IH2 N S P AY1 R D
