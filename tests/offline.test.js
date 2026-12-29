@@ -16,3 +16,13 @@ test('the offline export embeds working modules, the dictionary, credits and fou
   const app = await import(moduleURL);
   assert.equal(typeof app.start, 'function');
 });
+
+test('both pages show Syllables first and selected without a prefilled pattern', () => {
+  const site = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const html of [site, buildOffline()]) {
+    const modes = html.match(/aria-label="Match by">([\s\S]*?)<\/div>/)?.[1];
+    assert.match(modes, /id="syllablesMode" aria-pressed="true".*\s+.*id="lettersMode" aria-pressed="false"/);
+    const input = html.match(/<input [^>]*id="pattern"[^>]*>/)?.[0];
+    assert.ok(input && !input.includes('value="fjfj"'));
+  }
+});

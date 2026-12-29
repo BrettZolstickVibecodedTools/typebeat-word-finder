@@ -21,7 +21,7 @@ jobs:
         run: |
           node tools/build-offline.js
           npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.56.1
-      - name: Benchmark UI with a fresh context for each run
-        run: node qa/browser.mjs
       - name: Verify the site and offline build
         run: node qa/verify.mjs
+      - name: Benchmark UI with a fresh context for each run
+        run: node qa/browser.mjs

@@ -8,8 +8,8 @@ Find words that match a QWERTY hand or finger pattern.
 
 ## How to use it
 
-- **Letters** matches each key. With hand matching on, `fjfj` gives you `risk`, `wish`, and `corn`.
 - **Syllables** opens by default and matches the first key of each syllable, regardless of word length. Try `f|j|f` for `to|mor|row`.
+- **Letters** matches each key. With hand matching on, `fjfj` gives you `risk`, `wish`, and `corn`.
 - **Rhythm** works in Syllables. Click the **type!beat** grid to split a syllable, drag a dotted line to move it, or double-click to remove it. In **Sheet music**, choose a note and click **+** to write it. Set the BPM and press **Play loop**.
 
 Raise **Minimum rhythm fit** for a steadier typing pace. Drag either end of **Typing difficulty** to narrow the results. Hover over a word or focus it to see its scores and whether its syllables are estimated.

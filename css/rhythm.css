@@ -427,7 +427,9 @@
   border: 1px solid #45475c;
   border-radius: 8px;
   box-shadow: 0 5px 14px #0007;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
   background: #101119;
   color: var(--text);
   font: 400 .82rem/1.35 "DM Sans",sans-serif;

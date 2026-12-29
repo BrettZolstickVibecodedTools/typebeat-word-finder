@@ -63,7 +63,7 @@ try {
     await page.reload();
     await page.locator('#startup').waitFor({state:'hidden'});
     await checkStart();
-    if(!offline)console.log('RULES='+(await page.locator('.rules').screenshot({type:'jpeg',quality:76})).toString('base64'));
+
     const count=async()=>Number((await page.textContent('#count')).replaceAll(',',''));
     const full=await count();
     assert.ok(full>80000);
@@ -74,7 +74,7 @@ try {
     assert.equal(await unknown.locator('.frequency').textContent(),'Commonness 0% (unlisted)');
     await unknown.locator('.letters').focus();
     assert.ok(await unknown.locator('.frequency').isVisible());
-    await page.click('#anyCommonness');
+    await page.click('#clearFilters');
     assert.equal(await count(),full);
     const track=page.locator('#commonnessTrack');
     await track.scrollIntoViewIfNeeded();
@@ -113,7 +113,7 @@ try {
     assert.equal(await tile('the').locator('.frequency').textContent(),'Commonness 100%');
     await page.click('#copyAll');
     assert.equal(await page.evaluate(()=>navigator.clipboard.readText()),'the');
-    await page.click('#clearFilters');
+    await page.click('#anyCommonness');
     assert.equal(await page.inputValue('#minCommonness'),'0');
     await page.fill('#pattern','fjfj');
     console.log('Chrome default mode, reload, score, bounds, drag, keyboard, shuffle, reset and copy checks passed');
@@ -141,16 +141,27 @@ try {
     await page.click('#sheetMusic');
     assert.equal(await page.getAttribute('#sheetMusic','aria-pressed'),'true');
     await page.click('#nativeMode');
+    await page.locator('label:has(#metronome)').click();
+    await page.click('#playRhythm');
+    await page.waitForFunction(()=>document.querySelector('#playRhythm span').textContent==='Stop');
+    await page.click('#playRhythm');
+    assert.equal(await page.textContent('#playRhythm span'),'Play loop');
     await check('sibelius','si|bel|i|us');
     await page.fill('#pattern','ad|vo|ca|cy');
     for(const width of [320,390,768,1360]){
       await page.setViewportSize({width,height:800});
+      await page.mouse.move(0,0);
+      await page.evaluate(()=>document.activeElement.blur());
       const issues=await page.evaluate(()=>{
         let bad=[];
         if(document.documentElement.scrollWidth>innerWidth+1)bad.push('page overflow');
         for(const e of document.querySelectorAll('#grid .word')){
           const {left,right,bottom}=e.getBoundingClientRect();
-          const edge=e.querySelector('.split-count, .icon-only').getBoundingClientRect().left;
+          const label=e.querySelector('.scores');
+          label.style.display='block';
+          const tipBox=label.getBoundingClientRect();
+          if(tipBox.right>innerWidth+1 || tipBox.left<0) bad.push(e.dataset.word+' scores clipped');
+          label.style.display='';
           const group=e.querySelectorAll('.syllable');
           for(const [idx,g] of Array.from(group).entries()){
             const r=g.getBoundingClientRect();

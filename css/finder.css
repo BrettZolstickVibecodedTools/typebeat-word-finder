@@ -500,7 +500,6 @@ main {
 }
 
 .word .letters {
-  position: relative;
   gap: 0;
   display: block;
   text-align: left;

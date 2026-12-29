@@ -138,3 +138,9 @@ test('a pronounced -izes ending favors the final -es without losing the other re
     assert.ok(forms.includes(forms[0].slice(0, -5) + 'i|zes'), word);
   }
 });
+
+test('the real frequency list has a common endpoint and separate ratings for rare words', () => {
+  assert.equal(dictionary.lookup('the').commonness, 100);
+  assert.ok(dictionary.lookup('word').commonness > dictionary.lookup('rutabaga').commonness);
+  assert.ok(dictionary.lookup('rutabaga').commonness > 0);
+});
