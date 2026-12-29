@@ -8,7 +8,8 @@ const read = name => readFileSync(new URL('../data/' + name + '.txt', import.met
 const words = read('words');
 const estimates = read('estimates');
 const lists = { favorites: new Map(), custom: new Map() };
-const dictionary = createDictionary(words, lists, estimates);
+const ratings = Buffer.from(read('ratings'), 'base64');
+const dictionary = createDictionary(words, lists, ratings);
 const query = {
   syllableMode: true, strength: 100, rhythm: [4, 4, 4],
   rules: { hands: true, fingers: true, repeats: false },
@@ -17,10 +18,15 @@ const query = {
 test('estimate keys are unique spellings in the built-in dictionary', () => {
   const keys = estimates.trim().split(/\s+/);
   assert.equal(keys.length, new Set(keys).size);
-  for (const word of keys) {
-    assert.match(word, /^[a-z]+$/);
-    assert.ok(dictionary.lookup(word)?.estimated, word);
+  const spellings = words.trimEnd().split('\n');
+  const marked = new Set(keys);
+  assert.equal(ratings.length, spellings.length);
+  for (const [row, line] of spellings.entries()) {
+    const word = line.split(' ', 1)[0].replaceAll('|', '');
+    assert.equal(Boolean(ratings[row] & 128), marked.delete(word), word);
+    assert.ok((ratings[row] & 127) <= 100);
   }
+  assert.equal(marked.size, 0);
   assert.ok(dictionary.lookup('wpm').estimated);
   assert.ok(dictionary.lookup('abamp').estimated);
 });
@@ -131,4 +137,10 @@ test('a pronounced -izes ending favors the final -es without losing the other re
     assert.ok(forms[0].endsWith('iz|es'), word);
     assert.ok(forms.includes(forms[0].slice(0, -5) + 'i|zes'), word);
   }
+});
+
+test('the real frequency list has a common endpoint and separate ratings for rare words', () => {
+  assert.equal(dictionary.lookup('the').commonness, 100);
+  assert.ok(dictionary.lookup('word').commonness > dictionary.lookup('rutabaga').commonness);
+  assert.ok(dictionary.lookup('rutabaga').commonness > 0);
 });

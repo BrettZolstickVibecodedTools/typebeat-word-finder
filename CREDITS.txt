@@ -856,3 +856,20 @@ ARPAbet-based representation and deriving syllable divisions.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+Word frequency data
+===================
+wordfreq, Copyright 2022 Robyn Speer
+https://github.com/rspeer/wordfreq/tree/05bb72ed0b15bd76017456218eeac9fa845e4283
+English frequency bins were matched to the finder's spellings, rescaled
+to 1–100, and combined with an estimate flag. The resulting ratings.txt
+data is shared under Creative Commons Attribution-ShareAlike 4.0.
+https://creativecommons.org/licenses/by-sa/4.0/
+
+Includes Google Books Ngrams (https://books.google.com/ngrams), the
+Leeds Internet Corpus (University of Leeds Centre for Translation
+Studies), Wikipedia, ParaCrawl, OPUS OpenSubtitles 2018 (OpenSubtitles,
+https://www.opensubtitles.org/), and freely available SUBTLEX data
+created by Marc Brysbaert et al. (http://crr.ugent.be/programs-data/subtitle-frequencies).
+Source notices and contributor details
+https://github.com/rspeer/wordfreq/blob/05bb72ed0b15bd76017456218eeac9fa845e4283/NOTICE.md
