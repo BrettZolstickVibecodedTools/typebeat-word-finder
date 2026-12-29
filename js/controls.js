@@ -1,7 +1,7 @@
 import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=4';
-import { $, makeButton, notify } from './ui.js?v=4';
-import { setupDifficulty } from './difficulty.js?v=4';
-import { setupRhythm } from './editor.js?v=4';
+import { $, makeButton, notify } from './ui.js?v=5';
+import { setupDifficulty } from './difficulty.js?v=5';
+import { setupRhythm } from './editor.js?v=5';
 
 function setupFilters(onChange) {
   const difficulty = setupDifficulty(onChange);

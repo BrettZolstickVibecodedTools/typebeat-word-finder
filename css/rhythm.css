@@ -423,7 +423,6 @@
   z-index: 5;
   bottom: calc(100% + 4px);
   left: 0;
-  gap: 10px;
   padding: 6px 10px;
   border: 1px solid #45475c;
   border-radius: 8px;
@@ -437,11 +436,17 @@
 }
 
 .word:hover .scores,.word:focus-within .scores {
-  display: flex;
+  display: block;
 }
 
-.scores span {
+.scores .rhythm-fit {
+  margin-right: 10px;
   color: var(--mint);
+}
+
+.scores .estimate-label {
+  display: block;
+  color: var(--gold);
 }
 
 .difficulty {

@@ -1,6 +1,6 @@
 import { outputFor } from './matcher.js?v=4';
-import { rank, shuffle } from './dictionary.js?v=4';
-import { $, copyWords, format, wordTile } from './ui.js?v=4';
+import { rank, shuffle } from './dictionary.js?v=5';
+import { $, copyWords, format, wordTile } from './ui.js?v=5';
 
 const FIRST_PAGE = 36;
 const NEXT_PAGE = 60;
@@ -114,7 +114,6 @@ export function setupResults(lists, actions) {
         : (rules.hands || rules.fingers) && strength !== 0
           ? 'Only the first key of each syllable sets the pattern. Use | between syllables.'
           : 'Matching by syllable count. Copied words use their own breaks.';
-      if (state.estimatedInput) hint.textContent = 'This input uses estimated breaks. ' + hint.textContent;
     } else {
       hint.textContent = 'Copied words keep your | marks in the same positions.';
     }

@@ -4,7 +4,7 @@ import { createPlayer } from './player.js?v=4';
 import { names, noteSymbol } from './notation.js?v=4';
 import { note, quarters, copyScore, spans, MAX_TICKS, parseScore, formatScore,
   symbolsFor, mergeAt, subdivide, retime } from './score.js?v=4';
-import { $, makeButton, notify } from './ui.js?v=4';
+import { $, makeButton, notify } from './ui.js?v=5';
 
 const notationKey = 'typebeat.sheet-music';
 const percent = value => (value * 100) + '%';
