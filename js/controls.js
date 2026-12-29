@@ -52,7 +52,7 @@ export function setupControls(onChange, patternKeys) {
   const range = $('strength');
   const amount = $('amount');
   const keys = new Map();
-  let syllableMode = false;
+  let syllableMode = $('syllablesMode').getAttribute('aria-pressed') === 'true';
   let usingExample = true;
   const editor = setupRhythm(onChange);
   const filters = setupFilters(onChange);
@@ -154,7 +154,7 @@ export function setupControls(onChange, patternKeys) {
 
   function switchMode(useSyllables) {
     syllableMode = useSyllables;
-    // The initial letters demo is not a one-syllable pattern. Keep user input intact.
+    // Keep the demo in Letters and start Syllables with the rhythm alone.
     if (usingExample) pattern.value = useSyllables ? '' : 'fjfj';
     $('lettersMode').setAttribute('aria-pressed', String(!useSyllables));
     $('syllablesMode').setAttribute('aria-pressed', String(useSyllables));

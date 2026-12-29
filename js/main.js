@@ -1,6 +1,6 @@
 import { createDictionary } from './dictionary.js?v=6';
 import { loadLists, saveLists } from './lists.js?v=6';
-import { setupControls } from './controls.js?v=7';
+import { setupControls } from './controls.js?v=8';
 import { setupResults } from './results.js?v=7';
 import { setupCollections } from './collections.js?v=7';
 import { $, format, notify, setupDialogs } from './ui.js?v=7';
