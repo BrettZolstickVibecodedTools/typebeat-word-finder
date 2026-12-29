@@ -81,18 +81,18 @@ export function wordTile({ word, clipboardText, saved, added, misses, fit, estim
   scores.className = 'scores';
   if (fit != null) {
     const timing = document.createElement('span');
+    timing.className = 'rhythm-fit';
     timing.textContent = fit + '% fit';
     scores.append(timing);
   }
   scores.append('Difficulty ' + difficulty);
-  text.append(spelling, scores);
   if (estimated) {
     const label = document.createElement('span');
     label.className = 'estimate-label';
-    label.textContent = 'Estimate';
-    text.title += ' · Estimated pronunciation or syllable breaks';
-    text.append(label);
+    label.textContent = 'Estimated syllables';
+    scores.append(label);
   }
+  text.append(spelling, scores);
   text.setAttribute('aria-label', 'Copy ' + word + (fit == null ? '' : ', rhythm fit ' + fit + '%') +
     ', typing difficulty ' + difficulty + ' out of 100' +
     (estimated ? ', estimated pronunciation or syllable breaks' : ''));

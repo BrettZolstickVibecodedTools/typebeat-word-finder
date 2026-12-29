@@ -45,7 +45,6 @@ test('the same breaks drive unmarked input, first-key matching, rhythm and pasti
     const result = dictionary.search({ ...query, input: word });
     assert.equal(result.keys, keys);
     assert.equal(result.guide, marked);
-    assert.equal(result.estimatedInput, false);
     const match = dictionary.search({ ...query, input: pattern }).matches.find(m => m.entry.word === word);
     assert.equal(outputFor(match.entry, pattern, true), marked);
     assert.equal(match.fit, word === 'tomorrow' ? 80 : 100);
@@ -57,17 +56,16 @@ test('an estimate stays playable and a personal split takes precedence until rem
   const profile = { favorites: new Map(), custom: new Map() };
   const dict = createDictionary('ab|amp\nword', profile, 'abamp\n');
   const search = input => dict.search({ ...query, input, rhythm: [4, 4] });
-  assert.ok(search('abamp').estimatedInput);
-  assert.equal(search('ab|amp').estimatedInput, false);
+  assert.equal(search('abamp').guide, 'ab|amp');
+  assert.equal(search('ab|amp').matches[0].entry.estimated, true);
   assert.equal(search('abamp').matches[0].entry.estimated, true);
   assert.equal(outputFor(dict.lookup('abamp'), 'abamp', true), 'ab|amp');
   profile.custom.set('abamp', 'a|bamp');
   dict.rebuild();
-  assert.equal(search('abamp').estimatedInput, false);
   assert.equal(search('abamp').guide, 'a|bamp');
   assert.ok(!dict.lookup('abamp').estimated);
   profile.custom.clear();
   dict.rebuild();
-  assert.ok(search('abamp').estimatedInput);
+  assert.equal(search('abamp').matches[0].entry.estimated, true);
   assert.equal(search('abamp').guide, 'ab|amp');
 });

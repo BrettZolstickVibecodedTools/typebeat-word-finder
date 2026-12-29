@@ -59,12 +59,11 @@ export function createDictionary(text, lists, estimates = '') {
 
   function search({ input, syllableMode, rules, strength, rhythm, filters = {} }) {
     const keys = patternKeys(input, syllableMode);
-    const estimatedInput = Boolean(syllableMode && !input.includes('|') && lookup(input)?.estimated);
     const index = syllableMode ? bySyllables : byLength;
     const ticks = syllableMode ? rhythm : null;
     const count = keys.length || ticks?.length || 0;
     // Do not silently discard a hand pattern when a grid edit changes the count.
-    if (ticks && ticks.length !== count) return { keys, count, estimatedInput, matches: [], mismatch: true };
+    if (ticks && ticks.length !== count) return { keys, count, matches: [], mismatch: true };
     const candidates = index.get(count) ?? [];
     const score = compileRules(keys, rules, strength);
     const { minLength = 1, maxLength = 64, minDifficulty = 0, maxDifficulty = 100, minFit = 0 } = filters;
@@ -99,7 +98,7 @@ export function createDictionary(text, lists, estimates = '') {
     if (ticks && keys && bare(input).length > count) {
       guide = input.includes('|') ? input.split('|').filter(Boolean).join('|') : lookup(input)?.marked;
     }
-    return { keys, count, estimatedInput, matches, guide, missing: !candidates.length, blockedByRepeat, filtered };
+    return { keys, count, matches, guide, missing: !candidates.length, blockedByRepeat, filtered };
   }
 
   rebuild();
