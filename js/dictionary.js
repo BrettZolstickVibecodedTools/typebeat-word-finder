@@ -1,15 +1,17 @@
 import { bare, compileRules, initials, makeEntry, typingProfile } from './matcher.js?v=9';
 import { rhythmFit } from './rhythm.js?v=9';
+import { wpmByLength } from './pace.js?v=10';
 import { createCatalog } from './catalog.js?v=9';
 
 // Keep only IDs for the full result set. Decode cards when they are shown or copied.
 class Match {
-  constructor(group, id, row, misses, fit, order) {
+  constructor(group, id, row, misses, fit, order, wpm) {
     this.group = group;
     this.id = id;
     this.row = row;
     this.misses = misses;
     this.fit = fit;
+    this.wpm = wpm;
     this.order = order;
     this.tier = 2;
     this.alternatives = null;
@@ -106,7 +108,7 @@ export function createDictionary(text, lists, ratings = '') {
     return lookup(input)?.initials ?? input.slice(0, 1); // Unmarked unknown inputs count once.
   }
 
-  function search({ input, syllableMode, rules, strength, rhythm, filters = {} }) {
+  function search({ input, syllableMode, rules, strength, rhythm, bpm = 120, rests, filters = {} }) {
     const keys = patternKeys(input, syllableMode);
     const ticks = syllableMode ? rhythm : null;
     const count = keys.length || ticks?.length || 0;
@@ -133,7 +135,9 @@ export function createDictionary(text, lists, ratings = '') {
     }
     const score = compileRules(keys, rules, strength);
     const { minCommonness = 0, maxCommonness = 100 } = filters;
-    const { minLength = 1, maxLength = 64, minDifficulty = 0, maxDifficulty = 100, minFit = 0 } = filters;
+    const { minWpm = 0, maxWpm = Infinity } = filters;
+    const rates = ticks ? wpmByLength(ticks, bpm, rests) : null;
+    const { minDifficulty = 0, maxDifficulty = 100, minFit = 0 } = filters;
     // Keep the original dictionary order for pattern searches with the fit filter off.
     const rankByFit = ticks && (!keys || minFit > 0);
     const matches = [];
@@ -154,10 +158,10 @@ export function createDictionary(text, lists, ratings = '') {
       if (misses < 0) continue;
       const difficulty = profile & 127;
       const commonness = extra ? extra.commonness : catalog.ratings[row] & 127;
-      const length = profile >> 8;
+      const wpm = rates ? rates[profile >> 8] : null;
       if (difficulty < minDifficulty || difficulty > maxDifficulty ||
           commonness < minCommonness || commonness > maxCommonness ||
-          (syllableMode && (length < minLength || length > maxLength))) {
+          (rates && (wpm < minWpm || wpm > maxWpm))) {
         filtered = true;
         continue;
       }
@@ -187,7 +191,7 @@ export function createDictionary(text, lists, ratings = '') {
           last.order = order;
         }
       } else {
-        matches.push(new Match(group, id, row, misses, fit, order));
+        matches.push(new Match(group, id, row, misses, fit, order, wpm));
       }
     }
     // A spelled-out word is useful as a timing guide even when a filter hides it.
