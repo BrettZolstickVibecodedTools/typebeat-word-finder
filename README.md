@@ -14,6 +14,8 @@ Find words that match a QWERTY hand or finger pattern.
 
 Raise **Minimum rhythm fit** for a steadier typing pace. Drag either end of **Typing difficulty** to narrow the results. Hover over a word or focus it to see its scores and whether its syllables are estimated.
 
+Use **WPM** to filter by the typing speed needed for your rhythm. Leave either limit blank for no limit. For example, `ru|ta|ba|ga` over four quarter notes at 120 BPM takes 48 WPM.
+
 Raise the minimum **Commonness** for familiar words or lower the maximum for rare ones. A score of 0% means the word has no recorded frequency in this list.
 
 Type a word like `academic` in **Syllables**. Select **3 splits** below the input to compare readings. Click a split to copy it or choose **Use pattern** to search with it. The number beside a result shows its matching splits. **Copy all** includes each matching split.

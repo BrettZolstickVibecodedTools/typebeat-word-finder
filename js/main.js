@@ -1,9 +1,9 @@
-import { createDictionary } from './dictionary.js?v=9';
+import { createDictionary } from './dictionary.js?v=10';
 import { loadLists, saveLists } from './lists.js?v=9';
-import { setupControls } from './controls.js?v=9';
-import { setupResults } from './results.js?v=9';
-import { setupCollections } from './collections.js?v=9';
-import { $, format, notify, setupDialogs } from './ui.js?v=9';
+import { setupControls } from './controls.js?v=10';
+import { setupResults } from './results.js?v=10';
+import { setupCollections } from './collections.js?v=10';
+import { $, format, notify, setupDialogs } from './ui.js?v=10';
 
 // Connect the views here so none of them needs to import another view.
 export function start(words, ratings) {

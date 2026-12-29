@@ -378,7 +378,7 @@
 }
 
 .filters input[type=number] {
-  width: 5.6ch;
+  width: 6.5ch;
   padding-inline: 4px;
 }
 
@@ -446,7 +446,12 @@
   color: var(--mint);
 }
 
-.scores .frequency {
+.scores .word-pace {
+  color: var(--left);
+  white-space: nowrap;
+}
+
+.scores .effort,.scores .frequency {
   display: block;
   margin-top: 2px;
   color: var(--text);

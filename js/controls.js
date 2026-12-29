@@ -1,16 +1,17 @@
 import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=9';
-import { $, makeButton, notify } from './ui.js?v=9';
-import { setupRanges } from './difficulty.js?v=9';
-import { setupRhythm } from './editor.js?v=9';
+import { $, makeButton, notify } from './ui.js?v=10';
+import { setupRanges } from './difficulty.js?v=10';
+import { setupRhythm } from './editor.js?v=10';
 
 function setupFilters(onChange) {
   const ranges = setupRanges(onChange);
   const fit = $('minFit');
   const percent = $('fitValue');
   const fields = document.querySelectorAll('.filters input[type=number]');
-  function value(field) {
-    const number = field.value === '' ? Number(field.defaultValue) : Math.round(field.valueAsNumber);
-    return Math.min(Number(field.max), Math.max(Number(field.min), number));
+  function value(field, fallback = Number(field.defaultValue)) {
+    if (field.value === '') return fallback;
+    const upper = field.max === '' ? Infinity : Number(field.max);
+    return Math.min(upper, Math.max(Number(field.min), Math.round(field.valueAsNumber)));
   }
   function clear() {
     for (const field of fields) field.value = field.defaultValue;
@@ -29,17 +30,20 @@ function setupFilters(onChange) {
       if (field === percent) fit.value = value(field);
       onChange();
     };
-    field.onblur = () => { field.value = value(field); };
+    field.onblur = () => {
+      // Blank WPM bounds stay open. The fit percentage has a numeric default.
+      if (field.value || field.defaultValue) field.value = value(field);
+    };
     field.onkeydown = event => { if (event.key === 'Enter') field.blur(); };
   }
   return {
     clear, resetRanges: ranges.reset,
     read(syllables) {
       $('fitFilter').parentElement.hidden = !syllables;
-      $('fitFilter').hidden = $('lengthFilter').hidden = !syllables;
+      $('fitFilter').hidden = $('wpmFilter').hidden = !syllables;
       return {
         ...ranges.read(),
-        minLength: value($('minLength')), maxLength: value($('maxLength')),
+        minWpm: value($('minWpm'), 0), maxWpm: value($('maxWpm'), Infinity),
         minFit: Number(fit.value),
       };
     },
@@ -61,7 +65,7 @@ export function setupControls(onChange, patternKeys) {
     return {
       input: pattern.value,
       syllableMode,
-      rhythm: editor.read(syllableMode, patternKeys(pattern.value, syllableMode).length),
+      ...editor.read(syllableMode, patternKeys(pattern.value, syllableMode).length),
       filters: filters.read(syllableMode),
       strength: Number(range.value),
       rules: {

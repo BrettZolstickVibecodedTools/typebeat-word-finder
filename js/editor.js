@@ -4,7 +4,7 @@ import { createPlayer } from './player.js?v=9';
 import { names, noteSymbol } from './notation.js?v=6';
 import { note, quarters, copyScore, spans, MAX_TICKS, parseScore, formatScore,
   symbolsFor, mergeAt, subdivide, retime } from './score.js?v=9';
-import { $, makeButton, notify } from './ui.js?v=9';
+import { $, makeButton, notify } from './ui.js?v=10';
 
 const notationKey = 'typebeat.sheet-music';
 const percent = value => (value * 100) + '%';
@@ -69,6 +69,7 @@ export function setupRhythm(onChange) {
   }
 
   play.onclick = () => player.playing ? player.stop() : startPlayback();
+  tempo.oninput = onChange; // Refresh WPM while editing, restart audio only after committing.
   tempo.onchange = () => {
     tempo.value = bpm();
     if (player.playing) startPlayback();
@@ -432,7 +433,7 @@ export function setupRhythm(onChange) {
       $('rhythm').hidden = !enabled;
       if (!enabled) {
         if (!entering) player.stop();
-        return null;
+        return { rhythm: null };
       }
       if (entering || keyCount !== count) {
         player.stop();
@@ -443,8 +444,12 @@ export function setupRhythm(onChange) {
         keyCount = count;
         draw();
       }
-      // Pauses are outside the typing windows and never affect the fit score.
-      return score.map(item => item.duration);
+      // Fit only uses sung durations. Average WPM also needs the gaps and tempo.
+      return {
+        rhythm: score.map(item => item.duration),
+        rests: score.map(item => item.rest),
+        bpm: bpm(),
+      };
     },
   };
 }

@@ -1,6 +1,6 @@
 import { bare } from './matcher.js?v=9';
 import { backupData, mergeWords, restoreBackup } from './lists.js?v=9';
-import { $, format, wordTile } from './ui.js?v=9';
+import { $, format, wordTile } from './ui.js?v=10';
 
 function saveDownload(name, data, type) {
   const link = document.createElement('a');
