@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/dialogs.css?v=6">
   <link rel="stylesheet" href="css/responsive.css?v=6">
   <link rel="stylesheet" href="css/rhythm.css?v=6">
-  <script type="module" src="js/main.js?v=7"></script>
+  <script type="module" src="js/main.js?v=8"></script>
 </head>
 <body>
   <!-- A single set of vector symbols keeps the interface working offline. -->
@@ -58,22 +58,22 @@
         <div class="section-head">
           <h2 id="patternTitle"><svg class="icon"><use href="#i-keyboard"/></svg><label for="pattern">Key pattern</label></h2>
           <div class="mode" role="group" aria-label="Match by">
-            <button id="lettersMode" aria-pressed="true">Letters</button>
-            <button id="syllablesMode" aria-pressed="false">Syllables</button>
+            <button id="lettersMode" aria-pressed="false">Letters</button>
+            <button id="syllablesMode" aria-pressed="true">Syllables</button>
           </div>
         </div>
         <div class="entry">
-          <input type="text" id="pattern" maxlength="191" placeholder="Type a pattern…" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="fjfj" aria-describedby="patternReadout modeHint">
+          <input type="text" id="pattern" maxlength="191" placeholder="Optional, e.g. f|j|f" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-describedby="patternReadout modeHint">
           <div id="sequence" aria-hidden="true"></div>
           <span id="patternReadout" class="sr"></span>
-          <button class="plain icon-only" id="clear" aria-label="Clear pattern" title="Clear pattern">
+          <button class="plain icon-only" id="clear" aria-label="Clear pattern" title="Clear pattern" hidden>
             <svg class="icon"><use href="#i-close"/></svg>
           </button>
         </div>
         <div class="pattern-info">
           <button id="pipe" class="plain" aria-label="Insert syllable break" title="Insert a syllable break"><kbd>|</kbd> Add break</button>
           <button id="inputSplits" class="plain" aria-haspopup="dialog" hidden></button>
-          <span id="length">4 letters</span>
+          <span id="length">4 syllables</span>
         </div>
         <div id="keyboard" role="group" aria-label="QWERTY keyboard"></div>
         <div class="legend">
