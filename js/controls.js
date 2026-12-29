@@ -1,20 +1,14 @@
 import { bare, fingerName, hand, side, MAX_LETTERS, MAX_INPUT } from './matcher.js?v=9';
 import { $, makeButton, notify } from './ui.js?v=10';
-import { setupRanges } from './difficulty.js?v=10';
+import { setupRanges } from './difficulty.js?v=11';
 import { setupRhythm } from './editor.js?v=10';
 
 function setupFilters(onChange) {
   const ranges = setupRanges(onChange);
   const fit = $('minFit');
   const percent = $('fitValue');
-  const fields = document.querySelectorAll('.filters input[type=number]');
-  function value(field, fallback = Number(field.defaultValue)) {
-    if (field.value === '') return fallback;
-    const upper = field.max === '' ? Infinity : Number(field.max);
-    return Math.min(upper, Math.max(Number(field.min), Math.round(field.valueAsNumber)));
-  }
   function clear() {
-    for (const field of fields) field.value = field.defaultValue;
+    percent.value = 0;
     ranges.reset();
     fit.value = 0;
     onChange();
@@ -24,26 +18,20 @@ function setupFilters(onChange) {
     percent.value = fit.value;
     onChange();
   };
-  for (const field of fields) {
-    field.onfocus = () => field.select();
-    field.oninput = () => {
-      if (field === percent) fit.value = value(field);
-      onChange();
-    };
-    field.onblur = () => {
-      // Blank WPM bounds stay open. The fit percentage has a numeric default.
-      if (field.value || field.defaultValue) field.value = value(field);
-    };
-    field.onkeydown = event => { if (event.key === 'Enter') field.blur(); };
-  }
+  percent.onfocus = () => percent.select();
+  percent.oninput = () => {
+    fit.value = Math.round(percent.valueAsNumber || 0);
+    onChange();
+  };
+  percent.onblur = () => { percent.value = fit.value; };
+  percent.onkeydown = event => { if (event.key === 'Enter') percent.blur(); };
   return {
-    clear, resetRanges: ranges.reset,
+    clear, resetRanges: ranges.resetRules,
     read(syllables) {
       $('fitFilter').parentElement.hidden = !syllables;
       $('fitFilter').hidden = $('wpmFilter').hidden = !syllables;
       return {
         ...ranges.read(),
-        minWpm: value($('minWpm'), 0), maxWpm: value($('maxWpm'), Infinity),
         minFit: Number(fit.value),
       };
     },
