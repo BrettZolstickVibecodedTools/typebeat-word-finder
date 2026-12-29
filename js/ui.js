@@ -1,4 +1,4 @@
-import { bare, side, typingDifficulty } from './matcher.js?v=6';
+import { bare, side, typingDifficulty } from './matcher.js?v=9';
 
 export const $ = id => document.getElementById(id);
 export const format = number => number.toLocaleString('en-US');
@@ -61,7 +61,7 @@ export function makeButton(className, label, iconName) {
 }
 
 // Draw boundaries from the exact timing the button copies, including personal splits.
-export function wordTile({ word, clipboardText, saved, added, misses, fit, estimated,
+export function wordTile({ word, clipboardText, saved, added, misses, fit, estimated, commonness,
   difficulty = typingDifficulty(word), onRemove, onStar }) {
   const tile = document.createElement('div');
   tile.className = 'word' + (saved && !onRemove ? ' saved' : '') + (added ? ' custom' : '');
@@ -93,6 +93,13 @@ export function wordTile({ word, clipboardText, saved, added, misses, fit, estim
     scores.append(timing);
   }
   scores.append('Difficulty ' + difficulty);
+  const frequency = commonness ? commonness + '%' : '0% (unlisted)';
+  if (commonness != null) {
+    const label = document.createElement('span');
+    label.className = 'frequency';
+    label.textContent = 'Commonness ' + frequency;
+    scores.append(label);
+  }
   if (estimated) {
     const label = document.createElement('span');
     label.className = 'estimate-label';
@@ -103,6 +110,7 @@ export function wordTile({ word, clipboardText, saved, added, misses, fit, estim
   const breaks = groups.length > 1 ? ', syllables ' + groups.join(', ') : '';
   text.setAttribute('aria-label', 'Copy ' + word + breaks + (fit == null ? '' : ', rhythm fit ' + fit + '%') +
     ', typing difficulty ' + difficulty + ' out of 100' +
+    (commonness == null ? '' : ', commonness ' + frequency) +
     (estimated ? ', estimated pronunciation or syllable breaks' : ''));
   text.onclick = () => copyWords([clipboardText]);
   tile.append(text);

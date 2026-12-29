@@ -1,6 +1,6 @@
-import { bare } from './matcher.js?v=6';
-import { backupData, mergeWords, restoreBackup } from './lists.js?v=6';
-import { $, format, wordTile } from './ui.js?v=7';
+import { bare } from './matcher.js?v=9';
+import { backupData, mergeWords, restoreBackup } from './lists.js?v=9';
+import { $, format, wordTile } from './ui.js?v=9';
 
 function saveDownload(name, data, type) {
   const link = document.createElement('a');
@@ -63,6 +63,7 @@ export function setupCollections(lists, actions) {
     const tiles = matches.slice(0, limit).map(word => wordTile({
       word,
       clipboardText: source.get(word),
+      commonness: actions.lookup(word)?.commonness ?? 0,
       saved: !custom,
       onRemove: custom ? removeWord : null,
       onStar(word, text) {

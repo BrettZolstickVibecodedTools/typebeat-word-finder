@@ -1,19 +1,20 @@
-import { createDictionary } from './dictionary.js?v=6';
-import { loadLists, saveLists } from './lists.js?v=6';
-import { setupControls } from './controls.js?v=8';
-import { setupResults } from './results.js?v=7';
-import { setupCollections } from './collections.js?v=7';
-import { $, format, notify, setupDialogs } from './ui.js?v=7';
+import { createDictionary } from './dictionary.js?v=9';
+import { loadLists, saveLists } from './lists.js?v=9';
+import { setupControls } from './controls.js?v=9';
+import { setupResults } from './results.js?v=9';
+import { setupCollections } from './collections.js?v=9';
+import { $, format, notify, setupDialogs } from './ui.js?v=9';
 
 // Connect the views here so none of them needs to import another view.
-export function start(words, estimates) {
+export function start(words, ratings) {
   const lists = loadLists();
-  const dictionary = createDictionary(words, lists, estimates);
+  const dictionary = createDictionary(words, lists, ratings);
   const controls = setupControls(search, dictionary.patternKeys);
-  const collections = setupCollections(lists, { reindex, toggleStar });
+  const collections = setupCollections(lists, { reindex, toggleStar, lookup: dictionary.lookup });
   const results = setupResults(lists, {
     example: controls.example,
     readings: dictionary.readings,
+    lookup: dictionary.lookup,
     useSplit: controls.useSplit,
     clearFilters: controls.clearFilters,
     preview: controls.preview,
@@ -91,22 +92,29 @@ async function loadText(path) {
   return response.text();
 }
 
+function decodeRatings(data) {
+  const bytes = atob(data);
+  const ratings = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) ratings[i] = bytes.charCodeAt(i);
+  return ratings;
+}
+
 async function boot() {
   try {
     // The optional single-file export embeds its dictionary and credits.
     const embedded = $('embeddedWords');
     if (embedded) {
-      start(embedded.textContent, $('embeddedEstimates').textContent);
+      start(embedded.textContent, decodeRatings($('embeddedRatings').textContent));
       return;
     }
     $('startup').textContent = 'Loading the dictionary…';
-    loadText('CREDITS.txt?v=6').then(text => { $('credits').textContent = text; })
+    loadText('CREDITS.txt?v=9').then(text => { $('credits').textContent = text; })
       .catch(error => console.warn(error)); // The direct credits link stays available.
-    const [words, estimates] = await Promise.all([
-      loadText('data/words.txt?v=6'),
-      loadText('data/estimates.txt?v=6'),
+    const [words, ratings] = await Promise.all([
+      loadText('data/words.txt?v=9'),
+      loadText('data/ratings.txt?v=9'),
     ]);
-    start(words, estimates);
+    start(words, decodeRatings(ratings));
   } catch (error) {
     console.error(error);
     $('startup').textContent = 'The word finder could not start. Check the dictionary and reload the page.';

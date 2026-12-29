@@ -427,7 +427,9 @@
   border: 1px solid #45475c;
   border-radius: 8px;
   box-shadow: 0 5px 14px #0007;
-  white-space: nowrap;
+  width: max-content;
+  max-width: 100%;
+  white-space: normal;
   background: #101119;
   color: var(--text);
   font: 400 .82rem/1.35 "DM Sans",sans-serif;
@@ -442,6 +444,12 @@
 .scores .rhythm-fit {
   margin-right: 10px;
   color: var(--mint);
+}
+
+.scores .frequency {
+  display: block;
+  margin-top: 2px;
+  color: var(--text);
 }
 
 .scores .estimate-label {
@@ -470,6 +478,13 @@
   gap: 6px;
 }
 
+.commonness .limits label {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: .8rem;
+}
+
 .limits input {
   appearance: textfield;
   border: 1px solid #404152;
@@ -490,7 +505,7 @@
   appearance: none;
 }
 
-#difficultyTrack {
+.range-track {
   position: relative;
   height: 34px;
   margin-top: 5px;
@@ -498,7 +513,7 @@
   touch-action: none;
 }
 
-#difficultyTrack::before {
+.range-track::before {
   content: "";
   position: absolute;
   inset: 14px 10px;
@@ -506,7 +521,7 @@
   border-radius: 6px;
 }
 
-#difficultyTrack input {
+.range-track input {
   appearance: none;
   position: absolute;
   inset: 0;
@@ -515,7 +530,7 @@
   pointer-events: none;
 }
 
-#difficultyTrack input::-webkit-slider-thumb {
+.range-track input::-webkit-slider-thumb {
   appearance: none;
   width: 20px;
   height: 20px;
@@ -525,7 +540,7 @@
   box-shadow: 0 0 0 3px #65dfcc22;
 }
 
-#difficultyTrack input::-moz-range-thumb {
+.range-track input::-moz-range-thumb {
   width: 16px;
   height: 16px;
   background: var(--mint);
@@ -534,7 +549,7 @@
   box-shadow: 0 0 0 3px #65dfcc22;
 }
 
-#difficultyTrack input:focus-visible {
+.range-track input:focus-visible {
   outline: 1px solid var(--mint);
   border-radius: 6px;
 }

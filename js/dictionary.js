@@ -1,89 +1,103 @@
-import { bare, compileRules, initials, makeEntry, MAX_LETTERS, repeatsFinger, typingDifficulty } from './matcher.js?v=6';
-import { rhythmFit } from './rhythm.js?v=6';
+import { bare, compileRules, initials, makeEntry, typingProfile } from './matcher.js?v=9';
+import { rhythmFit } from './rhythm.js?v=9';
+import { createCatalog } from './catalog.js?v=9';
 
-// Each index holds references to the same entry objects, grouped by the count a search needs.
-function append(index, count, entry) {
-  if (!index.has(count)) index.set(count, []);
-  index.get(count).push(entry);
+// Keep only IDs for the full result set. Decode cards when they are shown or copied.
+class Match {
+  constructor(group, id, row, misses, fit, order) {
+    this.group = group;
+    this.id = id;
+    this.row = row;
+    this.misses = misses;
+    this.fit = fit;
+    this.order = order;
+    this.tier = 2;
+    this.alternatives = null;
+  }
+
+  // Rhythm-only bulk copy needs the marked strings, without card metadata.
+  appendReadings(output) {
+    if (this.alternatives) {
+      for (const id of this.alternatives) output.push(this.group.marked(id));
+    } else output.push(this.group.marked(this.id));
+  }
+
+  get entry() { return this.group.entry(this.id); }
+  get choices() { return this.alternatives?.map(this.group.entry); }
 }
 
-export function createDictionary(text, lists, estimates = '') {
-  // Use spellings as keys so labels survive changes to the dictionary order.
-  const estimated = new Set(estimates.trim().split(/\s+/));
-  const builtIn = new Map();
-  const alternatives = new Map();
-  const personal = new Map();
-  const byLength = new Map();
-  const bySyllables = new Map();
-
-  // Index each row as it arrives. The default and every alternative share
-  // the same spelling, difficulty, repeat checks and confidence label.
-  for (const row of text.matchAll(/[^\r\n]+/g)) {
-    const line = row[0].trim().toLowerCase();
-    if (!line) continue;
-    const forms = line.split(' ');
-    const word = bare(forms[0]);
-    if (builtIn.has(word)) throw new Error(`Duplicate dictionary row: ${word}`);
-    const difficulty = typingDifficulty(word);
-    const repeats = repeatsFinger(word);
-    const uncertain = estimated.has(word);
-    const choices = forms.length > 1 ? [] : null;
-    for (const marked of forms) {
-      if (word.length > MAX_LETTERS || !/^[a-z]+(?:\|[a-z]+)*$/.test(marked) ||
-          (marked !== forms[0] && bare(marked) !== word)) throw new Error(`Invalid split: ${marked}`);
-      const entry = { word, marked, initials: initials(marked), difficulty, repeats, estimated: uncertain };
-      if (choices) {
-        if (choices.some(e => e.marked === marked)) throw new Error(`Duplicate split: ${marked}`);
-        choices.push(entry);
-      }
-      if (marked === forms[0]) {
-        builtIn.set(word, entry);
-        append(byLength, word.length, entry);
-      }
-      append(bySyllables, entry.initials.length, entry);
-    }
-    if (choices) alternatives.set(word, choices);
-  }
-  estimated.clear();
-  if (!builtIn.size) throw new Error('The dictionary is empty.');
+export function createDictionary(text, lists, ratings = '') {
+  const catalog = createCatalog(text, ratings);
+  const { data, rows, offsets, profiles, find } = catalog;
+  const size = profiles.length;
+  let personal = new Map();
+  let overrides = new Set();
+  let cached;
 
   function lookup(word) {
-    return personal.get(word) ?? builtIn.get(word);
+    if (personal.has(word)) return personal.get(word);
+    const id = find(word);
+    return id === -1 ? undefined : catalog.entry(id);
   }
 
   function readings(word) {
-    if (!personal.has(word) && alternatives.has(word)) return alternatives.get(word);
-    const entry = lookup(word);
-    return entry ? [entry] : [];
-  }
-
-  function insert(entry) {
-    append(byLength, entry.word.length, entry);
-    // Neighboring timings stay together in each syllable bucket, even when
-    // another pronunciation of the same spelling has a different count.
-    const choices = !personal.has(entry.word) && alternatives.get(entry.word);
-    if (choices) {
-      for (const form of choices) append(bySyllables, form.initials.length, form);
-    } else {
-      append(bySyllables, entry.initials.length, entry);
+    if (personal.has(word)) return [personal.get(word)];
+    const first = find(word);
+    const result = [];
+    if (first >= 0) {
+      for (let id = first; rows[id] === rows[first]; id++) result.push(catalog.entry(id));
     }
+    return result;
   }
 
+  // Keep the built-in indexes immutable. Personal entries replace their
+  // original row or follow the last built-in in list insertion order.
   function rebuild() {
-    personal.clear();
+    cached = null;
+    personal = new Map();
+    overrides = new Set();
+    function insert(word, marked, id) {
+      const entry = makeEntry(marked);
+      entry.row = id < 0 ? size + personal.size : rows[id];
+      entry.commonness = id < 0 ? 0 : catalog.ratings[entry.row] & 127;
+      entry.profile = typingProfile(entry.marked);
+      if (id >= 0) overrides.add(entry.row);
+      personal.set(word, entry);
+    }
     for (const [word, marked] of lists.favorites) {
-      if (!builtIn.has(word)) personal.set(word, makeEntry(marked));
+      if (find(word) < 0) insert(word, lists.custom.get(word) ?? marked, -1);
     }
     for (const [word, marked] of lists.custom) {
-      // An explicit custom split overrides automatic syllabification.
-      if (marked.includes('|') || !builtIn.has(word)) personal.set(word, makeEntry(marked));
+      const id = find(word);
+      if (!personal.has(word) && (marked.includes('|') || id < 0)) insert(word, marked, id);
     }
-    byLength.clear();
-    bySyllables.clear();
-    for (const entry of builtIn.values()) insert(lookup(entry.word));
+  }
+
+  function bucket(syllables, count) {
+    if (cached && cached.syllables === syllables && cached.count === count) return cached;
+    const builtIn = (syllables ? catalog.bySyllables : catalog.byLength)[count] ?? [];
+    let ids = builtIn;
+    const extra = [];
     for (const entry of personal.values()) {
-      if (!builtIn.has(entry.word)) insert(entry); // Never duplicate a built-in word.
+      if ((syllables ? entry.initials.length : entry.word.length) === count) extra.push(entry);
     }
+    if (!overrides.size && extra.length) {
+      ids = builtIn.concat(extra.map((_, i) => -i - 1));
+    } else if (overrides.size) {
+      // Negative IDs reference the personal entries of this particular result.
+      ids = [];
+      extra.sort((a, b) => a.row - b.row);
+      let pos = 0;
+      for (const id of builtIn) {
+        while (pos < extra.length && extra[pos].row < rows[id]) ids.push(-(++pos));
+        if (!overrides.has(rows[id])) ids.push(id);
+      }
+      while (pos < extra.length) ids.push(-(++pos));
+    }
+    const entry = id => id < 0 ? extra[-id - 1] : catalog.entry(id);
+    const marked = id => id < 0 ? extra[-id - 1].marked : catalog.readMarked(id);
+    cached = { ids, entry, marked, extra, syllables, count };
+    return cached;
   }
 
   function patternKeys(input, syllableMode) {
@@ -94,14 +108,31 @@ export function createDictionary(text, lists, estimates = '') {
 
   function search({ input, syllableMode, rules, strength, rhythm, filters = {} }) {
     const keys = patternKeys(input, syllableMode);
-    const index = syllableMode ? bySyllables : byLength;
     const ticks = syllableMode ? rhythm : null;
     const count = keys.length || ticks?.length || 0;
     // Do not silently discard a hand pattern when a grid edit changes the count.
     if (ticks && ticks.length !== count) return { keys, count, matches: [], mismatch: true };
-    const candidates = index.get(count) ?? [];
+    const group = bucket(syllableMode, count);
+    const candidates = group.ids;
+    // Reuse timing scores when only a slider or key pattern changed.
+    const timing = ticks?.join(',');
+    const sameRhythm = ticks && group.timing === timing;
+    if (ticks && !sameRhythm) {
+      group.timing = timing;
+      group.fits = new Uint8Array(candidates.length);
+    }
     const explicit = syllableMode && input.includes('|') ? input.split('|').filter(Boolean).join('|') : '';
+    let selected;
+    if (explicit) {
+      const first = find(bare(input));
+      if (first >= 0) {
+        for (let id = first; rows[id] === rows[first]; id++) {
+          if (catalog.entry(id).marked === explicit) selected = id;
+        }
+      }
+    }
     const score = compileRules(keys, rules, strength);
+    const { minCommonness = 0, maxCommonness = 100 } = filters;
     const { minLength = 1, maxLength = 64, minDifficulty = 0, maxDifficulty = 100, minFit = 0 } = filters;
     // Keep the original dictionary order for pattern searches with the fit filter off.
     const rankByFit = ticks && (!keys || minFit > 0);
@@ -109,19 +140,36 @@ export function createDictionary(text, lists, estimates = '') {
     let blockedByRepeat = Boolean(candidates.length && rules.repeats);
     let filtered = false;
 
-    for (const entry of candidates) {
-      if (!entry.repeats) blockedByRepeat = false;
-      // Without a key pattern the rhythm supplies the count. Repeats still apply.
-      if (!keys && rules.repeats && entry.repeats) continue;
-      const pattern = syllableMode ? entry.initials : entry.word;
-      const misses = keys ? score(pattern, entry.repeats) : 0;
+    for (let i = 0; i < candidates.length; i++) {
+      const id = candidates[i];
+      const extra = id < 0 ? group.extra[-id - 1] : null;
+      const row = extra ? extra.row : rows[id];
+      const profile = extra ? extra.profile : profiles[row];
+      const repeats = Boolean(profile & 128);
+      if (!repeats) blockedByRepeat = false;
+      if (!keys && rules.repeats && repeats) continue;
+      const source = extra ? extra.marked : data;
+      const start = extra ? 0 : offsets[id];
+      const misses = keys ? score(source, repeats, syllableMode, start) : 0;
       if (misses < 0) continue;
-      if (entry.difficulty < minDifficulty || entry.difficulty > maxDifficulty ||
-          (syllableMode && (entry.word.length < minLength || entry.word.length > maxLength))) {
+      const difficulty = profile & 127;
+      const commonness = extra ? extra.commonness : catalog.ratings[row] & 127;
+      const length = profile >> 8;
+      if (difficulty < minDifficulty || difficulty > maxDifficulty ||
+          commonness < minCommonness || commonness > maxCommonness ||
+          (syllableMode && (length < minLength || length > maxLength))) {
         filtered = true;
         continue;
       }
-      const fit = ticks ? rhythmFit(entry.marked, ticks) : null;
+      let fit = null;
+      if (ticks) {
+        // Zero marks an unscored reading, including ones hidden by earlier filters.
+        if (!group.fits[i]) {
+          const stop = extra ? source.length : offsets[id + 1] - 1;
+          group.fits[i] = rhythmFit(source, ticks, start, stop) + 1;
+        }
+        fit = group.fits[i] - 1;
+      }
       if (ticks && fit < minFit) {
         filtered = true;
         continue;
@@ -129,15 +177,17 @@ export function createDictionary(text, lists, estimates = '') {
       // Filter and score each timing separately before grouping by spelling.
       const order = misses * 101 + (rankByFit ? 100 - fit : 0);
       const last = matches[matches.length - 1];
-      if (last && last.entry.word === entry.word) {
-        if (!last.choices) last.choices = [last.entry];
-        last.choices.push(entry);
-        // Explicit input wins. Otherwise use the best score, then dictionary order.
-        if (entry.marked === explicit || (last.entry.marked !== explicit && order < last.order)) {
-          Object.assign(last, { entry, misses, fit, order });
+      if (last && last.row === row) {
+        (last.alternatives ??= [last.id]).push(id);
+        // A typed split wins. Otherwise compare the score, then dictionary order.
+        if (id === selected || (last.id !== selected && order < last.order)) {
+          last.id = id;
+          last.misses = misses;
+          last.fit = fit;
+          last.order = order;
         }
       } else {
-        matches.push({ entry, misses, fit, order });
+        matches.push(new Match(group, id, row, misses, fit, order));
       }
     }
     // A spelled-out word is useful as a timing guide even when a filter hides it.
@@ -149,18 +199,48 @@ export function createDictionary(text, lists, estimates = '') {
   }
 
   if (lists.custom.size || lists.favorites.size) rebuild();
-  return { size: builtIn.size, lookup, readings, patternKeys, rebuild, search, isBuiltIn: word => builtIn.has(word) };
+  return { size, lookup, readings, patternKeys, rebuild, search, isBuiltIn: word => find(word) >= 0 };
 }
 
 // Ranking applies only to words that passed the active rules.
-export function rank(matches, lists) {
-  for (const item of matches) {
-    const word = item.entry.word;
-    if (lists.favorites.has(word)) item.tier = 0;
-    else if (lists.prefer && lists.custom.has(word)) item.tier = 1;
-    else item.tier = 2;
+export function rank(matches, lists, lookup) {
+  const favorites = lists.favorites.size > 0;
+  const custom = lists.prefer && lists.custom.size > 0;
+  const tiersByRow = new Map();
+  if (lookup && (favorites || custom)) {
+    if (custom) for (const word of lists.custom.keys()) tiersByRow.set(lookup(word)?.row, 1);
+    for (const word of lists.favorites.keys()) tiersByRow.set(lookup(word)?.row, 0);
   }
-  matches.sort((a, b) => a.tier - b.tier || a.order - b.order);
+  let maxOrder = 0;
+  let previous;
+  let sorted = true;
+  for (const item of matches) {
+    if (!favorites && !custom) item.tier = 2;
+    else if (lookup) item.tier = tiersByRow.get(item.row) ?? 2;
+    else if (favorites && lists.favorites.has(item.entry.word)) item.tier = 0;
+    else if (custom && lists.custom.has(item.entry.word)) item.tier = 1;
+    else item.tier = 2;
+    if (previous && (item.tier < previous.tier ||
+        (item.tier === previous.tier && item.order < previous.order))) sorted = false;
+    previous = item;
+    maxOrder = Math.max(maxOrder, item.order);
+  }
+  if (sorted) return;
+
+  // Stable counting sort by tier and score. Ties retain their previous order,
+  // and shuffling a large result set does not allocate an array per word.
+  const width = maxOrder + 1;
+  const positions = new Uint32Array(3 * width);
+  for (const item of matches) positions[item.tier * width + item.order]++;
+  let offset = 0;
+  for (let i = 0; i < positions.length; i++) {
+    const count = positions[i];
+    positions[i] = offset;
+    offset += count;
+  }
+  const ordered = new Array(matches.length);
+  for (const item of matches) ordered[positions[item.tier * width + item.order]++] = item;
+  for (let i = 0; i < ordered.length; i++) matches[i] = ordered[i];
 }
 
 export function shuffle(matches) {
